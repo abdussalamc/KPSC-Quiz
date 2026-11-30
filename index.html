@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kerala PSC Degree Level Quiz Show — Multi-Device Live Studio</title>
-    <meta name="description" content="Live Kerala PSC Degree Level GK quiz with ChatGPT-generated MCQ sets, simultaneous answers, flexible participants and live scores." />
+    <meta name="description" content="Live Kerala PSC Degree Level GK quiz with direct Gemini, ChatGPT, and Claude MCQ generation, simultaneous answers, flexible participants and live scores." />
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -91,7 +91,7 @@
                 <span class="font-extrabold text-rose-300 uppercase tracking-wider mr-2">System Alert:</span>
                 <span id="globalErrorText">An unexpected error occurred.</span>
             </div>
-            <button id="dismissErrorBtn" class="px-2.5 py-1 rounded-lg bg-rose-800/80 hover:bg-rose-700 text-xs font-bold shrink-0">Dismiss</button>
+            <button id="dismissErrorBtn" class="px-2.5 py-1 rounded-lg bg-rose-800/80 hover:bg-rose-700 text-xs font-bold shrink-0 cursor-pointer">Dismiss</button>
         </div>
     </div>
 
@@ -120,6 +120,9 @@
             </div>
 
             <div class="flex items-center gap-2">
+                <button id="headerAiKeysBtn" class="px-3 py-1.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/90 border border-emerald-500/40 text-xs font-bold text-emerald-200 transition cursor-pointer" title="Configure Gemini, ChatGPT, and Claude API Keys">
+                    🤖 AI Keys
+                </button>
                 <button id="soundToggleBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-200 transition cursor-pointer" title="Toggle Sound Effects">
                     🔊 Sound On
                 </button>
@@ -147,40 +150,36 @@
                 </h2>
                 <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto mt-3">
                     Compete live from phones and laptops in simultaneous or turn-based mode. Pre-loaded for
-                    <strong class="text-amber-300">Sabeel, Salam, Adil &amp; Muddasir</strong> — with flexible participant editing, host participation, and ChatGPT-generated question sets.
+                    <strong class="text-amber-300">Sabeel, Salam, Adil &amp; Muddasir</strong> — with direct
+                    <strong class="text-emerald-300">Gemini, ChatGPT &amp; Claude</strong> on-demand quiz generation.
                 </p>
 
-                <!-- First-time setup for ordinary HTTPS hosting -->
-                <div class="mt-7 rounded-2xl bg-slate-950/70 border border-sky-400/30 p-4 sm:p-5 text-left">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- AI Studio API Keys Summary Card -->
+                <div class="mt-7 rounded-2xl bg-slate-950/75 border border-emerald-400/30 p-4 sm:p-5 text-left">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300">One-time setup per browser</div>
-                            <h3 class="font-display font-bold text-lg text-white mt-1">Connect the shared quiz database</h3>
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Direct AI Question Studio (Host Only)</div>
+                            <h3 class="font-display font-bold text-lg text-white mt-0.5">Gemini, ChatGPT &amp; Claude API Access</h3>
+                            <p class="text-xs text-slate-400 mt-1">
+                                Add API keys for any provider you want to use. Keys stay strictly in this browser's local storage and are never shared with players.
+                            </p>
                         </div>
-                        <span id="setupSavedBadge" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold">Not configured</span>
+                        <button id="landingConfigureAiBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold transition cursor-pointer shrink-0">
+                            🔑 Configure AI Keys
+                        </button>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-2">
-                        Paste your Firebase Web App config below. Every participant's device must use the same Firebase project. This setting is saved only in this browser.
-                    </p>
-                    <label for="firebaseConfigInput" class="block text-xs font-bold text-slate-300 mt-4 mb-1.5">Firebase configuration JSON</label>
-                    <textarea id="firebaseConfigInput" rows="4" spellcheck="false" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
-                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white font-mono focus:border-sky-400 focus:outline-none"></textarea>
-                    <div class="flex flex-wrap items-center gap-2 mt-3">
-                        <button id="saveFirebaseConfigBtn" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-extrabold cursor-pointer">Save config &amp; connect</button>
-                        <button id="clearFirebaseConfigBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer">Clear saved config</button>
-                        <span id="setupStatusText" class="text-xs text-slate-400" aria-live="polite">Firebase setup is required for live rooms.</span>
-                    </div>
-                    <p class="text-[11px] text-amber-200/80 mt-3">Enable Anonymous sign-in and create Firestore in the same Firebase project. Publish over HTTPS. Every device must connect to the same Firebase project; ChatGPT generates sets separately and the host imports them.</p>
+                    <div id="landingAiStatusBadges" class="flex flex-wrap items-center gap-2 mt-3.5"></div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-8 text-left">
+                <!-- Create / Join Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6 text-left">
                     <!-- Host / Create Room Card -->
                     <div class="rounded-2xl bg-slate-900/80 border border-amber-400/30 p-5 flex flex-col justify-between gap-4">
                         <div>
                             <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-1">Host a Quiz Show</div>
                             <h3 class="font-display font-bold text-xl text-white">Create a Live Room</h3>
                             <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
-                                Generate a 5-character room code, configure timer &amp; scoring rules, and even claim a seat to <strong>Host &amp; Play</strong> from your device.
+                                Generate a 5-character room code, choose Gemini, ChatGPT, or Claude to generate custom sets on demand, and optionally <strong>Host &amp; Play</strong>.
                             </p>
                         </div>
                         <button id="createRoomBtn" disabled class="gold-btn w-full py-3.5 px-5 rounded-2xl font-display font-extrabold text-sm sm:text-base transition cursor-pointer">
@@ -194,7 +193,7 @@
                             <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-300 mb-1">Join from Any Device</div>
                             <h3 class="font-display font-bold text-xl text-white">Enter Room Code</h3>
                             <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
-                                Type the 5-character code from the Host to join the lobby and claim your contestant seat.
+                                Type the 5-character code from the Host to join the lobby and claim your contestant seat. No AI API keys needed for contestants.
                             </p>
                         </div>
                         <div class="flex gap-2">
@@ -207,19 +206,42 @@
                     </div>
                 </div>
 
+                <!-- Collapsible Firebase Setup -->
+                <details class="mt-6 rounded-2xl bg-slate-950/60 border border-sky-400/25 p-4 text-left">
+                    <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2 list-none">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Database Connection (Firebase)</span>
+                            <span id="setupSavedBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold">Default Connected</span>
+                        </div>
+                        <span class="text-xs text-slate-400 underline">Customize Firebase JSON ▾</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-800/80">
+                        <p class="text-xs text-slate-400">
+                            The default shared Firebase project is pre-loaded. Only change this if you want to connect your own Firebase Web App config.
+                        </p>
+                        <textarea id="firebaseConfigInput" rows="4" spellcheck="false" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
+                            class="w-full mt-2.5 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono focus:border-sky-400 focus:outline-none"></textarea>
+                        <div class="flex flex-wrap items-center gap-2 mt-2.5">
+                            <button id="saveFirebaseConfigBtn" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold cursor-pointer">Save config &amp; connect</button>
+                            <button id="clearFirebaseConfigBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer">Reset to default</button>
+                            <span id="setupStatusText" class="text-xs text-slate-400" aria-live="polite">Ready.</span>
+                        </div>
+                    </div>
+                </details>
+
                 <!-- Feature Highlights -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-7 text-left">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 text-left">
                     <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3">
                         <div class="text-amber-400 font-bold text-xs">⚡ Simultaneous</div>
                         <div class="text-[11px] text-slate-400 mt-0.5">Everyone locks in secretly at once</div>
                     </div>
                     <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3">
-                        <div class="text-emerald-400 font-bold text-xs">🤖 AI Question Sets</div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">Fresh Kerala PSC Degree GK sets with adjustable size</div>
+                        <div class="text-emerald-400 font-bold text-xs">🤖 3 AI Engines</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">Direct Gemini, ChatGPT &amp; Claude sets</div>
                     </div>
                     <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3">
-                        <div class="text-sky-400 font-bold text-xs">👥 Flexible Seats</div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">Edit, add, or free seats anytime</div>
+                        <div class="text-sky-400 font-bold text-xs">🎯 Custom Focus</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">Pick syllabus topics &amp; difficulty on demand</div>
                     </div>
                     <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3">
                         <div class="text-purple-400 font-bold text-xs">🏆 Live Ranking</div>
@@ -297,27 +319,70 @@
                     </div>
                 </div>
 
-                <!-- Host Settings & Start Panel -->
+                <!-- Host Settings & Direct AI Generation Panel -->
                 <div class="studio-card rounded-3xl p-5 flex flex-col justify-between gap-5">
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
-                            <h3 class="font-display font-bold text-lg text-white">Show Settings</h3>
+                            <h3 class="font-display font-bold text-lg text-white">Show &amp; AI Settings</h3>
                             <span id="settingsLockNote" class="text-[11px] font-semibold text-slate-400">Host Controlled</span>
                         </div>
 
-                        <!-- Number of questions per generated set -->
-                        <div>
-                            <label for="settingQuestionCount" class="block text-xs font-bold text-slate-300 mb-1.5">Questions in Each Set</label>
-                            <input id="settingQuestionCount" type="number" min="1" max="100" step="1" value="25"
-                                class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-amber-400 focus:outline-none" />
-                            <p class="text-[11px] text-slate-400 mt-1">Choose 1–100. ChatGPT will generate exactly this many questions for each set.</p>
-                        </div>
+                        <!-- Direct AI Provider Selection -->
+                        <div class="rounded-2xl bg-slate-950/75 border border-emerald-500/30 p-3.5 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">AI Question Generator</span>
+                                <button id="lobbyOpenAiKeysBtn" type="button" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline cursor-pointer">
+                                    🔑 API Keys
+                                </button>
+                            </div>
 
-                        <!-- ChatGPT question-set import -->
-                        <div class="rounded-xl bg-slate-950/70 border border-emerald-500/30 p-3 space-y-1.5">
-                            <div class="text-xs font-bold text-emerald-300">ChatGPT question generation</div>
-                            <p class="text-[11px] text-slate-300">ChatGPT creates each fresh set in your ChatGPT conversation. The host pastes its JSON into this quiz room. No external AI API key is needed.</p>
-                            <p class="text-[11px] text-slate-400">At the start of each set, use “Copy ChatGPT prompt”, ask ChatGPT for the exact number of questions, then paste its JSON here.</p>
+                            <div>
+                                <label for="settingAiProvider" class="block text-[11px] font-bold text-slate-300 mb-1">AI Engine</label>
+                                <select id="settingAiProvider" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-emerald-400 focus:outline-none">
+                                    <option value="gemini">Google Gemini (Direct API)</option>
+                                    <option value="openai">OpenAI ChatGPT (Direct API)</option>
+                                    <option value="claude">Anthropic Claude (Direct API)</option>
+                                    <option value="builtin">Built-in Kerala PSC Bank (No API Key)</option>
+                                </select>
+                                <div id="lobbyProviderKeyStatus" class="text-[11px] mt-1 text-slate-400"></div>
+                            </div>
+
+                            <div>
+                                <label for="settingTopicFocus" class="block text-[11px] font-bold text-slate-300 mb-1">Syllabus / Topic Focus</label>
+                                <select id="settingTopicFocus" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-emerald-400 focus:outline-none">
+                                    <option value="Full Kerala PSC Degree Level Mix">Full Kerala PSC Degree Level Mix</option>
+                                    <option value="Kerala History & Renaissance">Kerala History &amp; Renaissance</option>
+                                    <option value="Kerala Geography, Rivers & Environment">Kerala Geography, Rivers &amp; Environment</option>
+                                    <option value="Indian Constitution, Polity & Governance">Indian Constitution, Polity &amp; Governance</option>
+                                    <option value="Indian History & Freedom Struggle">Indian History &amp; Freedom Struggle</option>
+                                    <option value="Indian Economy, Planning & Budget">Indian Economy, Planning &amp; Budget</option>
+                                    <option value="General Science & Technology">General Science &amp; Technology</option>
+                                    <option value="Malayalam Literature, Art & Culture">Malayalam Literature, Art &amp; Culture</option>
+                                    <option value="Current Affairs & General Awareness">Current Affairs &amp; General Awareness</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="settingCustomFocus" class="block text-[11px] font-bold text-slate-300 mb-1">Custom Topic / Instructions (Optional)</label>
+                                <input id="settingCustomFocus" type="text" maxlength="160" placeholder="e.g. Travancore rulers, statement-type MCQs..."
+                                    class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none" />
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label for="settingDifficulty" class="block text-[11px] font-bold text-slate-300 mb-1">Difficulty</label>
+                                    <select id="settingDifficulty" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-emerald-400 focus:outline-none">
+                                        <option value="Degree Level Standard">Degree Standard</option>
+                                        <option value="High (PSC Mains / Statement Style)">High / Mains</option>
+                                        <option value="Moderate / Quick Revision">Moderate</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="settingQuestionCount" class="block text-[11px] font-bold text-slate-300 mb-1">Questions (1–100)</label>
+                                    <input id="settingQuestionCount" type="number" min="1" max="100" step="1" value="25"
+                                        class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white focus:border-amber-400 focus:outline-none" />
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Mode -->
@@ -342,8 +407,8 @@
                         </div>
 
                         <!-- Toggles -->
-                        <div class="space-y-2.5 pt-1">
-                            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
+                        <div class="space-y-2 pt-1">
+                            <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
                                 <div>
                                     <div class="text-xs font-bold text-white">Negative Marking (-3)</div>
                                     <div class="text-[11px] text-slate-400">Deduct 3 pts for wrong answers</div>
@@ -351,7 +416,7 @@
                                 <input id="settingNegToggle" type="checkbox" class="w-4 h-4 accent-amber-400 cursor-pointer" />
                             </label>
 
-                            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
+                            <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
                                 <div>
                                     <div class="text-xs font-bold text-white">Speed Bonus (+5 / +3 / +1)</div>
                                     <div class="text-[11px] text-slate-400">Rewards fastest correct in simultaneous mode</div>
@@ -361,17 +426,17 @@
                         </div>
                     </div>
 
-                    <div id="hostStartContainer" class="space-y-2.5">
-                        <button id="startShowBtn" class="gold-btn animate-glow w-full py-3.5 px-5 rounded-2xl font-display font-black text-base transition cursor-pointer">
-                            📋 Load ChatGPT Set (<span id="startSetQuestionCount">25</span>) &amp; Start
+                    <div id="hostStartContainer" class="space-y-2">
+                        <button id="startShowBtn" class="gold-btn animate-glow w-full py-3.5 px-5 rounded-2xl font-display font-black text-sm sm:text-base transition cursor-pointer">
+                            ✨ Generate with <span id="startProviderLabel">Gemini</span> (<span id="startSetQuestionCount">25</span>) &amp; Start
                         </button>
-                        <p class="text-[11px] text-center text-slate-400">
-                            Host: prepare a fresh set in ChatGPT, then paste its JSON when prompted. You can also claim a seat and play.
-                        </p>
+                        <button id="openManualImportLobbyBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-[11px] font-bold text-slate-300 transition cursor-pointer">
+                            📋 Or Paste Custom JSON Manually
+                        </button>
                     </div>
 
                     <div id="guestWaitingContainer" class="hidden rounded-2xl bg-indigo-950/60 border border-indigo-400/30 p-4 text-center">
-                        <div class="text-sm font-bold text-indigo-200">Waiting for Host to start...</div>
+                        <div class="text-sm font-bold text-indigo-200">Waiting for Host to generate &amp; start...</div>
                         <div class="text-xs text-slate-400 mt-1">Claim your seat above so you're ready for Question 1!</div>
                     </div>
                 </div>
@@ -385,10 +450,10 @@
                     <div class="w-9 h-9 border-4 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
                 </div>
                 <div>
-                    <div class="text-xs font-extrabold uppercase tracking-widest text-amber-400">Preparing Studio Set</div>
-                    <h2 id="generatingTitle" class="font-display font-black text-2xl sm:text-3xl text-white mt-1">Loading ChatGPT Question Set...</h2>
+                    <div class="text-xs font-extrabold uppercase tracking-widest text-amber-400">Live AI Question Studio</div>
+                    <h2 id="generatingTitle" class="font-display font-black text-2xl sm:text-3xl text-white mt-1">Generating Question Set...</h2>
                     <p id="generatingSubtext" class="text-sm text-slate-300 mt-2">
-                        Synchronising the host-imported Kerala PSC Degree Level questions across all connected devices.
+                        Creating fresh Kerala PSC Degree Level questions and synchronising across all connected devices.
                     </p>
                 </div>
             </div>
@@ -484,49 +549,172 @@
 
             <div id="leaderboardList" class="space-y-3"></div>
 
-            <!-- Host Next Set Controls -->
-            <div id="hostLeaderboardActions" class="hidden studio-card rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="text-center sm:text-left">
-                    <div class="font-display font-bold text-lg text-white">Ready for another set?</div>
-                    <div class="text-xs text-slate-400">Generate the next set with ChatGPT, then paste its JSON. The app checks the question count and four-option format before starting.</div>
-                </div>
-                <div class="flex flex-wrap items-center justify-center gap-2.5">
-                    <button id="lbBackLobbyBtn" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold cursor-pointer">
-                        ⚙ Lobby / Settings
+            <!-- Host Next Set Controls (Direct On-Demand Generation) -->
+            <div id="hostLeaderboardActions" class="hidden studio-card rounded-3xl p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <div class="font-display font-bold text-lg text-white">Generate Next Set As Needed</div>
+                        <div class="text-xs text-slate-400">Pick your AI engine, topic focus, and question count — then launch Set #<span id="lbNextSetNumLabel">2</span> directly.</div>
+                    </div>
+                    <button id="lbConfigureKeysBtn" type="button" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-emerald-300 cursor-pointer">
+                        🔑 AI Keys
                     </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="lbAiProvider" class="block text-[11px] font-bold text-slate-300 mb-1">AI Engine</label>
+                        <select id="lbAiProvider" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white focus:border-emerald-400 focus:outline-none">
+                            <option value="gemini">Google Gemini</option>
+                            <option value="openai">OpenAI ChatGPT</option>
+                            <option value="claude">Anthropic Claude</option>
+                            <option value="builtin">Built-in Practice Bank</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="lbTopicFocus" class="block text-[11px] font-bold text-slate-300 mb-1">Topic Focus</label>
+                        <select id="lbTopicFocus" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white focus:border-emerald-400 focus:outline-none">
+                            <option value="Full Kerala PSC Degree Level Mix">Full Degree Level Mix</option>
+                            <option value="Kerala History & Renaissance">Kerala History &amp; Renaissance</option>
+                            <option value="Kerala Geography, Rivers & Environment">Kerala Geography &amp; Environment</option>
+                            <option value="Indian Constitution, Polity & Governance">Indian Constitution &amp; Polity</option>
+                            <option value="Indian History & Freedom Struggle">Indian History &amp; Freedom</option>
+                            <option value="Indian Economy, Planning & Budget">Indian Economy</option>
+                            <option value="General Science & Technology">General Science</option>
+                            <option value="Malayalam Literature, Art & Culture">Malayalam Literature &amp; Culture</option>
+                            <option value="Current Affairs & General Awareness">Current Affairs &amp; GK</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="lbCustomFocus" class="block text-[11px] font-bold text-slate-300 mb-1">Custom Focus (Optional)</label>
+                        <input id="lbCustomFocus" type="text" maxlength="160" placeholder="e.g. River tributaries, 2025 awards..."
+                            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none" />
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-800/80">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="lbBackLobbyBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold cursor-pointer">
+                            ⚙ Lobby / Settings
+                        </button>
+                        <button id="lbManualImportBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold cursor-pointer">
+                            📋 Paste JSON
+                        </button>
+                    </div>
                     <button id="lbNextSetBtn" class="gold-btn px-6 py-3 rounded-2xl font-display font-black text-sm sm:text-base transition cursor-pointer">
-                        ✨ Load Next ChatGPT Set
+                        ✨ Generate Next Set (<span id="lbNextCountLabel">25</span> Qs)
                     </button>
                 </div>
             </div>
 
             <div id="guestLeaderboardNote" class="hidden rounded-2xl bg-slate-900/80 border border-slate-700/60 p-4 text-center text-sm text-slate-300">
-                Waiting for the Host to load the next ChatGPT-generated question set...
+                Waiting for the Host to generate the next question set...
             </div>
         </section>
 
-        <!-- ==================== MODAL: IMPORT CHATGPT QUESTION SET ==================== -->
+        <!-- ==================== MODAL: AI API KEYS CONFIGURATION ==================== -->
+        <div id="aiKeysModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+            <div class="studio-card rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Browser-Local API Vault</div>
+                        <h3 class="font-display font-extrabold text-lg sm:text-xl text-white">Direct AI Access (Gemini, ChatGPT &amp; Claude)</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Saved only in this browser's <code class="text-slate-200">localStorage</code>. Never synced to Firestore.</p>
+                    </div>
+                    <button id="closeAiKeysModalBtn" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+                </div>
+
+                <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                    <!-- Google Gemini -->
+                    <div class="rounded-2xl bg-slate-950/75 border border-sky-500/30 p-4 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="font-display font-bold text-sm sm:text-base text-sky-300">✦ Google Gemini</div>
+                            <span id="modalGeminiBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">Not set</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div class="sm:col-span-2">
+                                <label for="inputGeminiKey" class="block text-[11px] font-bold text-slate-300 mb-1">Gemini API Key (Google AI Studio)</label>
+                                <input id="inputGeminiKey" type="password" autocomplete="off" placeholder="AIzaSy..."
+                                    class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white font-mono focus:border-sky-400 focus:outline-none" />
+                            </div>
+                            <div>
+                                <label for="inputGeminiModel" class="block text-[11px] font-bold text-slate-300 mb-1">Model</label>
+                                <input id="inputGeminiModel" type="text" value="gemini-2.5-flash" placeholder="gemini-2.5-flash"
+                                    class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white font-mono focus:border-sky-400 focus:outline-none" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- OpenAI ChatGPT -->
+                    <div class="rounded-2xl bg-slate-950/75 border border-emerald-500/30 p-4 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="font-display font-bold text-sm sm:text-base text-emerald-300">✦ OpenAI ChatGPT</div>
+                            <span id="modalOpenaiBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">Not set</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div class="sm:col-span-2">
+                                <label for="inputOpenaiKey" class="block text-[11px] font-bold text-slate-300 mb-1">OpenAI API Key</label>
+                                <input id="inputOpenaiKey" type="password" autocomplete="off" placeholder="sk-proj-..."
+                                    class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white font-mono focus:border-emerald-400 focus:outline-none" />
+                            </div>
+                            <div>
+                                <label for="inputOpenaiModel" class="block text-[11px] font-bold text-slate-300 mb-1">Model</label>
+                                <input id="inputOpenaiModel" type="text" value="gpt-4o-mini" placeholder="gpt-4o-mini"
+                                    class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white font-mono focus:border-emerald-400 focus:outline-none" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Anthropic Claude -->
+                    <div class="rounded-2xl bg-slate-950/75 border border-amber-500/30 p-4 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="font-display font-bold text-sm sm:text-base text-amber-300">✦ Anthropic Claude</div>
+                            <span id="modalClaudeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">Not set</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div class="sm:col-span-2">
+                                <label for="inputClaudeKey" class="block text-[11px] font-bold text-slate-300 mb-1">Anthropic API Key</label>
+                                <input id="inputClaudeKey" type="password" autocomplete="off" placeholder="sk-ant-api03-..."
+                                    class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white font-mono focus:border-amber-400 focus:outline-none" />
+                            </div>
+                            <div>
+                                <label for="inputClaudeModel" class="block text-[11px] font-bold text-slate-300 mb-1">Model</label>
+                                <input id="inputClaudeModel" type="text" value="claude-sonnet-4-5" placeholder="claude-sonnet-4-5"
+                                    class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white font-mono focus:border-amber-400 focus:outline-none" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="px-5 py-3.5 border-t border-slate-800 bg-slate-950/60 flex flex-wrap items-center justify-between gap-2">
+                    <button id="clearAiKeysBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-800 border border-rose-500/40 text-rose-200 text-xs font-bold cursor-pointer">
+                        Clear All Keys
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button id="cancelAiKeysBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">Cancel</button>
+                        <button id="saveAiKeysBtn" type="button" class="gold-btn px-5 py-2 rounded-xl font-display font-extrabold text-xs sm:text-sm cursor-pointer">Save API Keys</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MODAL: OPTIONAL MANUAL JSON IMPORT ==================== -->
         <div id="questionImportModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
             <div class="studio-card rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
                     <div>
-                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">ChatGPT question import</div>
-                        <h3 class="font-display font-extrabold text-lg sm:text-xl text-white">Load Set <span id="importSetNumber">1</span></h3>
-                        <p class="text-xs text-slate-400 mt-1">Paste the JSON array generated by ChatGPT. Only the host can launch a set.</p>
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-300">Manual JSON Import (Optional)</div>
+                        <h3 class="font-display font-extrabold text-lg sm:text-xl text-white">Load Custom Set <span id="importSetNumber">1</span></h3>
+                        <p class="text-xs text-slate-400 mt-1">Paste a JSON array of questions manually if you don't want to use direct API generation.</p>
                     </div>
                     <button id="closeQuestionImportBtn" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
                 </div>
                 <div class="p-4 sm:p-5 overflow-y-auto space-y-3">
-                    <div class="rounded-xl bg-emerald-950/35 border border-emerald-500/25 p-3">
-                        <div class="text-xs font-bold text-emerald-200">Step 1 — Generate in ChatGPT</div>
-                        <p class="text-[11px] text-slate-300 mt-1">Copy the prompt below, paste it into ChatGPT, and ask for JSON only. Then copy ChatGPT's complete JSON response.</p>
-                        <button id="copyChatGPTPromptBtn" class="mt-2 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">📋 Copy ChatGPT prompt</button>
-                    </div>
                     <div>
-                        <label for="chatGPTQuestionsJson" class="block text-xs font-bold text-slate-200 mb-1.5">Step 2 — Paste the ChatGPT JSON array</label>
-                        <textarea id="chatGPTQuestionsJson" rows="12" spellcheck="false" placeholder='Paste a JSON array of questions here…'
+                        <label for="chatGPTQuestionsJson" class="block text-xs font-bold text-slate-200 mb-1.5">Paste JSON array of questions</label>
+                        <textarea id="chatGPTQuestionsJson" rows="11" spellcheck="false" placeholder='[{"category":"Kerala History","question":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"..."}]'
                             class="w-full px-3 py-3 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white font-mono focus:border-emerald-400 focus:outline-none"></textarea>
-                        <p class="text-[11px] text-slate-400 mt-1">Required fields per question: category, question, options (exactly 4 strings), correctIndex (0–3), explanation.</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Required fields per question: category, question, options (4 strings), correctIndex (0–3), explanation.</p>
                     </div>
                     <div id="questionImportStatus" class="hidden rounded-xl border px-3 py-2 text-xs" aria-live="polite"></div>
                 </div>
@@ -601,7 +789,7 @@
         </div>
     </div>
 
-    <!-- ==================== APPLICATION SCRIPT (FIREBASE + CHATGPT QUESTION IMPORT) ==================== -->
+    <!-- ==================== APPLICATION SCRIPT (FIREBASE + DIRECT GEMINI / CHATGPT / CLAUDE) ==================== -->
     <script type="module">
         import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import {
@@ -664,7 +852,7 @@
         }
 
         /* =====================================================================
-           2. SAFE PER-DEVICE / PER-TAB SESSION IDENTITY (NO SECURITY ERRORS)
+           2. SAFE PER-DEVICE / PER-TAB SESSION IDENTITY
            ===================================================================== */
         let inMemoryClientId = null;
 
@@ -694,9 +882,7 @@
                     inMemoryClientId = stored;
                     return stored;
                 }
-            } catch (_) {
-                // Sandboxed iframe blocked sessionStorage; fall back safely to memory
-            }
+            } catch (_) { /* ignore */ }
             inMemoryClientId = generateRandomClientId();
             return inMemoryClientId;
         }
@@ -704,7 +890,7 @@
         const clientId = getOrCreateClientId();
 
         /* =====================================================================
-           3. WEB AUDIO API SOUND EFFECTS (WITH MUTE TOGGLE)
+           3. STATE & WEB AUDIO API SOUND EFFECTS
            ===================================================================== */
         const state = {
             soundEnabled: true,
@@ -721,7 +907,10 @@
             lastTimerSecondPlayed: null,
             lastRenderedStatus: null,
             lastRenderedQIndex: -1,
-            revealInProgress: false
+            revealInProgress: false,
+            isGenerating: false,
+            pendingSetNumber: 1,
+            pendingPostSaveAction: null
         };
 
         function getAudioCtx() {
@@ -756,7 +945,7 @@
                 gain.connect(ctx.destination);
                 osc.start(now);
                 osc.stop(now + duration + 0.02);
-            } catch (_) { /* ignore audio errors */ }
+            } catch (_) { /* ignore */ }
         }
 
         const SFX = {
@@ -785,7 +974,186 @@
         };
 
         /* =====================================================================
-           4. CONSTANTS & CURATED QUESTION REFERENCE BANK
+           4. AI PROVIDER VAULT (LOCALSTORAGE ONLY — NEVER SYNCED TO FIRESTORE)
+           ===================================================================== */
+        const AI_VAULT_KEY = "kpsc_quiz_ai_vault_v1";
+
+        const PROVIDER_LABELS = {
+            gemini: "Gemini",
+            openai: "ChatGPT",
+            claude: "Claude",
+            builtin: "Built-in Bank"
+        };
+
+        const DEFAULT_AI_VAULT = {
+            gemini: { apiKey: "", model: "gemini-2.5-flash" },
+            openai: { apiKey: "", model: "gpt-4o-mini" },
+            claude: { apiKey: "", model: "claude-sonnet-4-5" }
+        };
+
+        function readAiVault() {
+            try {
+                const raw = localStorage.getItem(AI_VAULT_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_AI_VAULT));
+                const parsed = JSON.parse(raw);
+                return {
+                    gemini: {
+                        apiKey: String(parsed?.gemini?.apiKey || "").trim(),
+                        model: String(parsed?.gemini?.model || DEFAULT_AI_VAULT.gemini.model).trim() || DEFAULT_AI_VAULT.gemini.model
+                    },
+                    openai: {
+                        apiKey: String(parsed?.openai?.apiKey || "").trim(),
+                        model: String(parsed?.openai?.model || DEFAULT_AI_VAULT.openai.model).trim() || DEFAULT_AI_VAULT.openai.model
+                    },
+                    claude: {
+                        apiKey: String(parsed?.claude?.apiKey || "").trim(),
+                        model: String(parsed?.claude?.model || DEFAULT_AI_VAULT.claude.model).trim() || DEFAULT_AI_VAULT.claude.model
+                    }
+                };
+            } catch (_) {
+                return JSON.parse(JSON.stringify(DEFAULT_AI_VAULT));
+            }
+        }
+
+        function writeAiVault(vault) {
+            try {
+                localStorage.setItem(AI_VAULT_KEY, JSON.stringify(vault));
+            } catch (err) {
+                showToast("Could not save AI keys to browser storage: " + (err.message || err), "error");
+            }
+            refreshAiVaultIndicators();
+        }
+
+        function getPreferredDefaultProvider() {
+            const vault = readAiVault();
+            if (vault.gemini.apiKey) return "gemini";
+            if (vault.openai.apiKey) return "openai";
+            if (vault.claude.apiKey) return "claude";
+            return "gemini";
+        }
+
+        function refreshAiVaultIndicators() {
+            const vault = readAiVault();
+            const entries = [
+                { key: "gemini", label: "Gemini", configured: Boolean(vault.gemini.apiKey), model: vault.gemini.model },
+                { key: "openai", label: "ChatGPT", configured: Boolean(vault.openai.apiKey), model: vault.openai.model },
+                { key: "claude", label: "Claude", configured: Boolean(vault.claude.apiKey), model: vault.claude.model }
+            ];
+
+            const landingContainer = document.getElementById("landingAiStatusBadges");
+            if (landingContainer) {
+                landingContainer.innerHTML = entries.map((e) => {
+                    const cls = e.configured
+                        ? "bg-emerald-500/15 border-emerald-400/40 text-emerald-200"
+                        : "bg-slate-900 border-slate-700/80 text-slate-400";
+                    return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold ${cls}">
+                        <span class="w-1.5 h-1.5 rounded-full ${e.configured ? "bg-emerald-400" : "bg-slate-600"}"></span>
+                        ${e.label}: ${e.configured ? `Ready (${escapeHtml(e.model)})` : "No key"}
+                    </span>`;
+                }).join("");
+            }
+
+            const badgeMap = {
+                gemini: "modalGeminiBadge",
+                openai: "modalOpenaiBadge",
+                claude: "modalClaudeBadge"
+            };
+            entries.forEach((e) => {
+                const el = document.getElementById(badgeMap[e.key]);
+                if (!el) return;
+                el.textContent = e.configured ? "Key saved" : "Not set";
+                el.className = e.configured
+                    ? "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+                    : "px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400";
+            });
+
+            updateLobbyProviderStatus();
+        }
+
+        function updateLobbyProviderStatus() {
+            const providerEl = document.getElementById("settingAiProvider");
+            const statusEl = document.getElementById("lobbyProviderKeyStatus");
+            const startLabelEl = document.getElementById("startProviderLabel");
+            if (!providerEl) return;
+
+            const provider = providerEl.value || "gemini";
+            if (startLabelEl) {
+                startLabelEl.textContent = PROVIDER_LABELS[provider] || "AI";
+            }
+            if (!statusEl) return;
+
+            if (provider === "builtin") {
+                statusEl.innerHTML = `<span class="text-emerald-300 font-semibold">Uses built-in curated Kerala PSC questions (up to 25 per set).</span>`;
+                return;
+            }
+            const vault = readAiVault();
+            const cfg = vault[provider];
+            if (cfg && cfg.apiKey) {
+                statusEl.innerHTML = `<span class="text-emerald-300 font-semibold">✓ ${PROVIDER_LABELS[provider]} key ready</span> <span class="text-slate-400">(${escapeHtml(cfg.model)})</span>`;
+            } else {
+                statusEl.innerHTML = `<span class="text-amber-300 font-semibold">⚠ No ${PROVIDER_LABELS[provider]} API key saved yet.</span> <button type="button" onclick="KPSC.openAiKeysModal('${provider}')" class="underline text-sky-300 hover:text-sky-200 font-bold cursor-pointer">Add key</button>`;
+            }
+        }
+
+        function openAiKeysModal(focusProvider = null, postSaveAction = null) {
+            state.pendingPostSaveAction = postSaveAction;
+            const vault = readAiVault();
+            document.getElementById("inputGeminiKey").value = vault.gemini.apiKey;
+            document.getElementById("inputGeminiModel").value = vault.gemini.model;
+            document.getElementById("inputOpenaiKey").value = vault.openai.apiKey;
+            document.getElementById("inputOpenaiModel").value = vault.openai.model;
+            document.getElementById("inputClaudeKey").value = vault.claude.apiKey;
+            document.getElementById("inputClaudeModel").value = vault.claude.model;
+            refreshAiVaultIndicators();
+            document.getElementById("aiKeysModal").classList.remove("hidden");
+
+            const inputMap = {
+                gemini: "inputGeminiKey",
+                openai: "inputOpenaiKey",
+                claude: "inputClaudeKey"
+            };
+            if (focusProvider && inputMap[focusProvider]) {
+                setTimeout(() => document.getElementById(inputMap[focusProvider])?.focus(), 60);
+            }
+        }
+
+        async function saveAiKeysFromModal() {
+            const vault = {
+                gemini: {
+                    apiKey: document.getElementById("inputGeminiKey").value.trim(),
+                    model: document.getElementById("inputGeminiModel").value.trim() || DEFAULT_AI_VAULT.gemini.model
+                },
+                openai: {
+                    apiKey: document.getElementById("inputOpenaiKey").value.trim(),
+                    model: document.getElementById("inputOpenaiModel").value.trim() || DEFAULT_AI_VAULT.openai.model
+                },
+                claude: {
+                    apiKey: document.getElementById("inputClaudeKey").value.trim(),
+                    model: document.getElementById("inputClaudeModel").value.trim() || DEFAULT_AI_VAULT.claude.model
+                }
+            };
+            writeAiVault(vault);
+            document.getElementById("aiKeysModal").classList.add("hidden");
+            showToast("AI API keys saved locally in this browser.", "success");
+
+            const action = state.pendingPostSaveAction;
+            state.pendingPostSaveAction = null;
+            if (typeof action === "function") {
+                await action();
+            }
+        }
+
+        function clearAllAiKeys() {
+            try { localStorage.removeItem(AI_VAULT_KEY); } catch (_) { /* ignore */ }
+            document.getElementById("inputGeminiKey").value = "";
+            document.getElementById("inputOpenaiKey").value = "";
+            document.getElementById("inputClaudeKey").value = "";
+            refreshAiVaultIndicators();
+            showToast("Cleared saved AI API keys from this browser.", "info");
+        }
+
+        /* =====================================================================
+           5. CONSTANTS & CURATED QUESTION REFERENCE BANK
            ===================================================================== */
         const appId = (typeof __app_id !== "undefined" && __app_id) ? String(__app_id) : "kerala-psc-quiz-show";
 
@@ -827,7 +1195,7 @@
         ];
 
         /* =====================================================================
-           5. HELPER UTILITIES
+           6. HELPER UTILITIES
            ===================================================================== */
         function escapeHtml(str) {
             return String(str ?? "")
@@ -926,184 +1294,185 @@
             }
         }
 
-/* =====================================================================
-   6. FIREBASE INITIALIZATION & AUTHENTICATION
-   ===================================================================== */
-const DEFAULT_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyA4Op_p4JAcMPzvroMdXCXeYT5H5Dofsos",
-  authDomain: "kpsc-quiz-championship.firebaseapp.com",
-  projectId: "kpsc-quiz-championship",
-  storageBucket: "kpsc-quiz-championship.firebasestorage.app",
-  messagingSenderId: "477807540877",
-  appId: "1:477807540877:web:604c221f6ac5fa8d9240c4",
-  measurementId: "G-ZZLG0KJ84Q"
-};
-
-function readFirebaseConfig() {
-  try {
-    if (typeof __firebase_config !== "undefined" && __firebase_config) {
-      return typeof __firebase_config === "string"
-        ? JSON.parse(__firebase_config)
-        : __firebase_config;
-    }
-  } catch (err) {
-    throw new Error("Invalid runtime Firebase configuration: " + err.message);
-  }
-  try {
-    const saved = localStorage.getItem("kpsc_quiz_firebase_config_v1");
-    if (saved) return JSON.parse(saved);
-  } catch (err) {
-    throw new Error("Could not read the saved Firebase configuration: " + err.message);
-  }
-  return { ...DEFAULT_FIREBASE_CONFIG };
-}
-
-function setSetupStatus(message, configured = false) {
-  const status = document.getElementById("setupStatusText");
-  const badge = document.getElementById("setupSavedBadge");
-  if (status) status.textContent = message;
-  if (badge) {
-    badge.textContent = configured ? "Config saved" : "Not configured";
-    badge.className = configured
-      ? "px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold border border-emerald-500/30"
-      : "px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold";
-  }
-}
-
-async function saveFirebaseConfigAndConnect() {
-  const input = document.getElementById("firebaseConfigInput");
-  const button = document.getElementById("saveFirebaseConfigBtn");
-  try {
-    const config = JSON.parse(input.value.trim());
-    if (!config || !config.apiKey || !config.projectId || !config.appId) {
-      throw new Error("The JSON must include apiKey, projectId, and appId from your Firebase Web App config.");
-    }
-    localStorage.setItem("kpsc_quiz_firebase_config_v1", JSON.stringify(config));
-    setSetupStatus("Configuration saved. Connecting to Firebase…", true);
-    button.disabled = true;
-    await initFirebase(config);
-  } catch (err) {
-    setSetupStatus(err.message || "Could not save Firebase configuration.", false);
-    showToast(err.message || "Invalid Firebase configuration.", "error");
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function clearSavedFirebaseConfig() {
-  try {
-    localStorage.removeItem("kpsc_quiz_firebase_config_v1");
-  } catch (_) { /* ignore */ }
-  document.getElementById("firebaseConfigInput").value = "";
-  setSetupStatus("Saved configuration cleared. Using default Firebase configuration.", true);
-  if (state.unsubscribeRoom) state.unsubscribeRoom();
-  state.unsubscribeRoom = null;
-  if (state.firebaseApp) {
-    try { await deleteApp(state.firebaseApp); } catch (_) { /* app may already be closed */ }
-  }
-  state.firebaseApp = null;
-  state.db = null;
-  state.auth = null;
-  state.authUser = null;
-  state.authReady = false;
-  state.roomCode = null;
-  state.roomData = null;
-  setConnPill("connecting", "Connecting...");
-  document.getElementById("createRoomBtn").disabled = true;
-  document.getElementById("joinRoomBtn").disabled = true;
-  showScreen("landingScreen");
-  await initFirebase();
-}
-
-async function initFirebase(configOverride = null) {
-  document.getElementById("footerSessionInfo").textContent = `Device ID: ${clientId}`;
-  setConnPill("connecting", "Connecting...");
-  if (state.db && state.authReady) {
-    setConnPill("connected", "Connected");
-    document.getElementById("createRoomBtn").disabled = false;
-    document.getElementById("joinRoomBtn").disabled = false;
-    return;
-  }
-  let parsedConfig = configOverride;
-  try {
-    if (!parsedConfig) parsedConfig = readFirebaseConfig();
-  } catch (err) {
-    setConnPill("error", "Config Error");
-    setSetupStatus(err.message, false);
-    return;
-  }
-  if (!parsedConfig || !parsedConfig.apiKey || !parsedConfig.projectId || !parsedConfig.appId) {
-    setConnPill("error", "Setup Required");
-    setSetupStatus("Paste your Firebase Web App configuration above, then select Save config & connect.", false);
-    return;
-  }
-  try {
-    state.firebaseApp = initializeApp(parsedConfig);
-    state.db = getFirestore(state.firebaseApp);
-    state.auth = getAuth(state.firebaseApp);
-    const token = (typeof __initial_auth_token !== "undefined" && __initial_auth_token)
-      ? String(__initial_auth_token).trim()
-      : "";
-    if (token) {
-      await signInWithCustomToken(state.auth, token);
-    } else {
-      await signInAnonymously(state.auth);
-    }
-    await new Promise((resolve, reject) => {
-      let settled = false;
-      const timeout = setTimeout(() => {
-        if (!settled) {
-          settled = true;
-          reject(new Error("Firebase authentication timed out. Check Anonymous sign-in is enabled."));
-        }
-      }, 15000);
-      const unsub = onAuthStateChanged(state.auth, (user) => {
-        if (user && !settled) {
-          settled = true;
-          clearTimeout(timeout);
-          state.authUser = user;
-          state.authReady = true;
-          unsub();
-          resolve();
-        }
-      }, (err) => {
-        if (!settled) {
-          settled = true;
-          clearTimeout(timeout);
-          unsub();
-          reject(err);
-        }
-      });
-    });
-    setConnPill("connected", "Connected");
-    setSetupStatus("Firebase connected. This browser is ready for live rooms.", true);
-    document.getElementById("createRoomBtn").disabled = false;
-    document.getElementById("joinRoomBtn").disabled = false;
-    try {
-      document.getElementById("firebaseConfigInput").value = JSON.stringify(parsedConfig, null, 2);
-      const params = new URLSearchParams(window.location.search);
-      const urlRoom = (params.get("room") || "").trim().toUpperCase();
-      if (urlRoom && urlRoom.length === 5) {
-        document.getElementById("joinCodeInput").value = urlRoom;
-        showToast(`Room ${urlRoom} detected from link. Click Join to enter!`, "info");
-      }
-    } catch (_) { /* ignore URL or storage UI errors */ }
-  } catch (err) {
-    state.db = null;
-    state.auth = null;
-    state.authReady = false;
-    if (state.firebaseApp) {
-      try { await deleteApp(state.firebaseApp); } catch (_) { /* ignore cleanup errors */ }
-      state.firebaseApp = null;
-    }
-    setConnPill("error", "Connection Failed");
-    const message = err.message || String(err);
-    setSetupStatus("Connection failed: " + message, false);
-    showGlobalError("Could not connect to Firebase. Check the Web App config, Anonymous Authentication, Firestore database, and rules. " + message);
-  }
-}
         /* =====================================================================
-           7. ROOM CREATION, JOINING & LIVE SUBSCRIPTION
+           7. FIREBASE INITIALIZATION & AUTHENTICATION
+           ===================================================================== */
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyA4Op_p4JAcMPzvroMdXCXeYT5H5Dofsos",
+            authDomain: "kpsc-quiz-championship.firebaseapp.com",
+            projectId: "kpsc-quiz-championship",
+            storageBucket: "kpsc-quiz-championship.firebasestorage.app",
+            messagingSenderId: "477807540877",
+            appId: "1:477807540877:web:604c221f6ac5fa8d9240c4",
+            measurementId: "G-ZZLG0KJ84Q"
+        };
+
+        function readFirebaseConfig() {
+            try {
+                if (typeof __firebase_config !== "undefined" && __firebase_config) {
+                    return typeof __firebase_config === "string"
+                        ? JSON.parse(__firebase_config)
+                        : __firebase_config;
+                }
+            } catch (err) {
+                throw new Error("Invalid runtime Firebase configuration: " + err.message);
+            }
+            try {
+                const saved = localStorage.getItem("kpsc_quiz_firebase_config_v1");
+                if (saved) return JSON.parse(saved);
+            } catch (err) {
+                throw new Error("Could not read the saved Firebase configuration: " + err.message);
+            }
+            return { ...DEFAULT_FIREBASE_CONFIG };
+        }
+
+        function setSetupStatus(message, configured = false) {
+            const status = document.getElementById("setupStatusText");
+            const badge = document.getElementById("setupSavedBadge");
+            if (status) status.textContent = message;
+            if (badge) {
+                badge.textContent = configured ? "Connected" : "Not configured";
+                badge.className = configured
+                    ? "px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold border border-emerald-500/30"
+                    : "px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold";
+            }
+        }
+
+        async function saveFirebaseConfigAndConnect() {
+            const input = document.getElementById("firebaseConfigInput");
+            const button = document.getElementById("saveFirebaseConfigBtn");
+            try {
+                const config = JSON.parse(input.value.trim());
+                if (!config || !config.apiKey || !config.projectId || !config.appId) {
+                    throw new Error("The JSON must include apiKey, projectId, and appId from your Firebase Web App config.");
+                }
+                localStorage.setItem("kpsc_quiz_firebase_config_v1", JSON.stringify(config));
+                setSetupStatus("Configuration saved. Connecting to Firebase…", true);
+                button.disabled = true;
+                await initFirebase(config);
+            } catch (err) {
+                setSetupStatus(err.message || "Could not save Firebase configuration.", false);
+                showToast(err.message || "Invalid Firebase configuration.", "error");
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function clearSavedFirebaseConfig() {
+            try {
+                localStorage.removeItem("kpsc_quiz_firebase_config_v1");
+            } catch (_) { /* ignore */ }
+            document.getElementById("firebaseConfigInput").value = "";
+            setSetupStatus("Reset to default Firebase configuration.", true);
+            if (state.unsubscribeRoom) state.unsubscribeRoom();
+            state.unsubscribeRoom = null;
+            if (state.firebaseApp) {
+                try { await deleteApp(state.firebaseApp); } catch (_) { /* ignore */ }
+            }
+            state.firebaseApp = null;
+            state.db = null;
+            state.auth = null;
+            state.authUser = null;
+            state.authReady = false;
+            state.roomCode = null;
+            state.roomData = null;
+            setConnPill("connecting", "Connecting...");
+            document.getElementById("createRoomBtn").disabled = true;
+            document.getElementById("joinRoomBtn").disabled = true;
+            showScreen("landingScreen");
+            await initFirebase();
+        }
+
+        async function initFirebase(configOverride = null) {
+            document.getElementById("footerSessionInfo").textContent = `Device ID: ${clientId}`;
+            setConnPill("connecting", "Connecting...");
+            if (state.db && state.authReady) {
+                setConnPill("connected", "Connected");
+                document.getElementById("createRoomBtn").disabled = false;
+                document.getElementById("joinRoomBtn").disabled = false;
+                return;
+            }
+            let parsedConfig = configOverride;
+            try {
+                if (!parsedConfig) parsedConfig = readFirebaseConfig();
+            } catch (err) {
+                setConnPill("error", "Config Error");
+                setSetupStatus(err.message, false);
+                return;
+            }
+            if (!parsedConfig || !parsedConfig.apiKey || !parsedConfig.projectId || !parsedConfig.appId) {
+                setConnPill("error", "Setup Required");
+                setSetupStatus("Paste your Firebase Web App configuration above, then select Save config & connect.", false);
+                return;
+            }
+            try {
+                state.firebaseApp = initializeApp(parsedConfig);
+                state.db = getFirestore(state.firebaseApp);
+                state.auth = getAuth(state.firebaseApp);
+                const token = (typeof __initial_auth_token !== "undefined" && __initial_auth_token)
+                    ? String(__initial_auth_token).trim()
+                    : "";
+                if (token) {
+                    await signInWithCustomToken(state.auth, token);
+                } else {
+                    await signInAnonymously(state.auth);
+                }
+                await new Promise((resolve, reject) => {
+                    let settled = false;
+                    const timeout = setTimeout(() => {
+                        if (!settled) {
+                            settled = true;
+                            reject(new Error("Firebase authentication timed out. Check Anonymous sign-in is enabled."));
+                        }
+                    }, 15000);
+                    const unsub = onAuthStateChanged(state.auth, (user) => {
+                        if (user && !settled) {
+                            settled = true;
+                            clearTimeout(timeout);
+                            state.authUser = user;
+                            state.authReady = true;
+                            unsub();
+                            resolve();
+                        }
+                    }, (err) => {
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timeout);
+                            unsub();
+                            reject(err);
+                        }
+                    });
+                });
+                setConnPill("connected", "Connected");
+                setSetupStatus("Firebase connected.", true);
+                document.getElementById("createRoomBtn").disabled = false;
+                document.getElementById("joinRoomBtn").disabled = false;
+                try {
+                    document.getElementById("firebaseConfigInput").value = JSON.stringify(parsedConfig, null, 2);
+                    const params = new URLSearchParams(window.location.search);
+                    const urlRoom = (params.get("room") || "").trim().toUpperCase();
+                    if (urlRoom && urlRoom.length === 5) {
+                        document.getElementById("joinCodeInput").value = urlRoom;
+                        showToast(`Room ${urlRoom} detected from link. Click Join to enter!`, "info");
+                    }
+                } catch (_) { /* ignore */ }
+            } catch (err) {
+                state.db = null;
+                state.auth = null;
+                state.authReady = false;
+                if (state.firebaseApp) {
+                    try { await deleteApp(state.firebaseApp); } catch (_) { /* ignore */ }
+                    state.firebaseApp = null;
+                }
+                setConnPill("error", "Connection Failed");
+                const message = err.message || String(err);
+                setSetupStatus("Connection failed: " + message, false);
+                showGlobalError("Could not connect to Firebase: " + message);
+            }
+        }
+
+        /* =====================================================================
+           8. ROOM CREATION, JOINING & LIVE SUBSCRIPTION
            ===================================================================== */
         async function createRoom() {
             if (!state.authReady || !state.authUser || !state.db) {
@@ -1119,7 +1488,6 @@ async function initFirebase(configOverride = null) {
                 let code = generateRoomCode();
                 let roomRef = getRoomRef(code);
 
-                // Ensure uniqueness
                 const existing = await getDoc(roomRef);
                 if (existing.exists()) {
                     code = generateRoomCode();
@@ -1137,9 +1505,13 @@ async function initFirebase(configOverride = null) {
                     roomCode: code,
                     hostClientId: clientId,
                     createdAt: Date.now(),
-                    status: "lobby", // lobby | generating | question | reveal | leaderboard
+                    status: "lobby",
                     setNumber: 1,
                     questionsPerSet: 25,
+                    aiProvider: getPreferredDefaultProvider(),
+                    topicFocus: "Full Kerala PSC Degree Level Mix",
+                    customFocus: "",
+                    difficulty: "Degree Level Standard",
                     currentQuestionIndex: 0,
                     questionStartedAt: 0,
                     activeParticipantId: "p_sabeel",
@@ -1249,7 +1621,7 @@ async function initFirebase(configOverride = null) {
         }
 
         /* =====================================================================
-           8. ATOMIC SEAT CLAIMING, LEAVING & CUSTOM JOIN (runTransaction)
+           9. ATOMIC SEAT CLAIMING, LEAVING & CUSTOM JOIN
            ===================================================================== */
         async function claimSeat(participantId) {
             if (!state.authReady || !state.roomCode || !state.db) return;
@@ -1268,7 +1640,6 @@ async function initFirebase(configOverride = null) {
                     }
 
                     const updates = {};
-                    // Only release any seat previously claimed by THIS device (clientId)
                     Object.values(participants).forEach((p) => {
                         if (p.claimedBy === clientId && p.id !== participantId) {
                             updates[`participants.${p.id}.claimedBy`] = null;
@@ -1388,7 +1759,7 @@ async function initFirebase(configOverride = null) {
         }
 
         /* =====================================================================
-           9. HOST MANAGEMENT: SETTINGS & MANAGE PLAYERS MODAL
+           10. HOST MANAGEMENT: SETTINGS & MANAGE PLAYERS MODAL
            ===================================================================== */
         async function hostUpdateSettings() {
             if (!isHost(state.roomData) || !state.roomCode) return;
@@ -1396,19 +1767,44 @@ async function initFirebase(configOverride = null) {
             const timerSeconds = parseInt(document.getElementById("settingTimerSelect").value, 10) || 0;
             const negativeMarking = document.getElementById("settingNegToggle").checked;
             const speedBonus = document.getElementById("settingSpeedToggle").checked;
+            const aiProvider = document.getElementById("settingAiProvider").value || "gemini";
+            const topicFocus = document.getElementById("settingTopicFocus").value || "Full Kerala PSC Degree Level Mix";
+            const customFocus = document.getElementById("settingCustomFocus").value.trim();
+            const difficulty = document.getElementById("settingDifficulty").value || "Degree Level Standard";
+
             const rawQuestionCount = Number.parseInt(document.getElementById("settingQuestionCount").value, 10);
             const questionsPerSet = Number.isFinite(rawQuestionCount) ? Math.min(100, Math.max(1, rawQuestionCount)) : 25;
             document.getElementById("settingQuestionCount").value = String(questionsPerSet);
             document.getElementById("startSetQuestionCount").textContent = String(questionsPerSet);
+            updateLobbyProviderStatus();
 
             try {
                 await updateDoc(getRoomRef(state.roomCode), {
                     settings: { mode, timerSeconds, negativeMarking, speedBonus },
-                    questionsPerSet
+                    questionsPerSet,
+                    aiProvider,
+                    topicFocus,
+                    customFocus,
+                    difficulty
                 });
             } catch (err) {
                 showToast("Could not save settings.", "error");
             }
+        }
+
+        async function hostUpdateLeaderboardAiPrefs() {
+            if (!isHost(state.roomData) || !state.roomCode) return;
+            const aiProvider = document.getElementById("lbAiProvider").value || "gemini";
+            const topicFocus = document.getElementById("lbTopicFocus").value || "Full Kerala PSC Degree Level Mix";
+            const customFocus = document.getElementById("lbCustomFocus").value.trim();
+
+            try {
+                await updateDoc(getRoomRef(state.roomCode), {
+                    aiProvider,
+                    topicFocus,
+                    customFocus
+                });
+            } catch (_) { /* ignore */ }
         }
 
         function renderManagePlayersModal() {
@@ -1554,61 +1950,321 @@ async function initFirebase(configOverride = null) {
         }
 
         /* =====================================================================
-           10. CHATGPT QUESTION-SET IMPORT & HOST SET LAUNCH
+           11. DIRECT AI GENERATION (GEMINI, CHATGPT, CLAUDE) + VALIDATION
            ===================================================================== */
         function normalizeQuestionText(value) {
             return String(value || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
         }
 
-        function buildChatGPTQuestionPrompt(setNumber, requestedCount, askedStems = []) {
+        function buildAiGenerationPrompt({ setNumber, count, topicFocus, customFocus, difficulty, askedStems }) {
             const prior = Array.isArray(askedStems) ? askedStems.slice(-100) : [];
             const avoidText = prior.length
-                ? `\nDo not repeat or paraphrase these earlier question stems:\n${prior.map((x) => "- " + x).join("\n")}`
+                ? `\nDo NOT repeat or paraphrase any of these previously asked questions:\n${prior.map((x) => "- " + x).join("\n")}`
                 : "";
-            return `Act as an expert Kerala PSC Degree Level General Knowledge question setter. Create exactly ${requestedCount} fresh, high-quality MCQs for Kerala PSC Degree Level Quiz Competition, Set ${setNumber}.\n\nCover a balanced mix of Kerala history and renaissance, Kerala geography and environment, Indian Constitution and governance, Indian history and freedom struggle, general science, Indian economy, Malayalam literature and culture, Indian geography, and national/international general awareness.\n\nDifficulty: authentic Kerala PSC Degree Level. Questions must be precise, unambiguous, factually reliable, and suitable for serious exam practice. Use four distinct, plausible options. Avoid “all of the above” and “none of the above”. Vary the correct answer position across A-D; do not create an obvious pattern. Avoid repeated or near-duplicate questions. Give a concise, useful explanation. Do not invent current affairs, dates, awards, statistics, or quotations.\n\nOUTPUT RULES: Return ONLY one valid JSON array, with exactly ${requestedCount} objects. No markdown fences and no commentary. Each object must have exactly these fields: {"category":"short topic","question":"question text","options":["option A","option B","option C","option D"],"correctIndex":0,"explanation":"short explanation"}. correctIndex must be 0, 1, 2, or 3 and must identify the correct option.\n${avoidText}`;
+
+            const topicDirective = topicFocus === "Full Kerala PSC Degree Level Mix"
+                ? "Cover a balanced mix of Kerala history & renaissance, Kerala geography & environment, Indian Constitution & governance, Indian history & freedom struggle, general science, Indian economy, Malayalam literature & culture, Indian geography, and general awareness."
+                : `Focus primarily on: ${topicFocus} (within the Kerala PSC Degree Level syllabus).`;
+
+            const customDirective = customFocus
+                ? `\nAdditional Host Focus / Style Request: ${customFocus}`
+                : "";
+
+            return `Act as an expert Kerala PSC Degree Level General Knowledge question setter. Generate exactly ${count} fresh, accurate, exam-grade multiple-choice questions for Set #${setNumber}.
+
+${topicDirective}
+Difficulty Level: ${difficulty}.${customDirective}
+
+Quality rules:
+- Questions must be precise, unambiguous, factually verified, and suitable for Kerala PSC Degree Level Prelims/Mains.
+- Provide 4 distinct, plausible options. Avoid "all of the above" and "none of the above".
+- Vary correctIndex across 0, 1, 2, and 3 evenly with no predictable pattern.
+- Provide a concise, informative 1–2 sentence explanation for the correct answer.
+
+Return ONLY a valid JSON object with a single key "questions" containing an array of exactly ${count} objects in this exact schema:
+{
+  "questions": [
+    {
+      "category": "short sub-topic",
+      "question": "question text",
+      "options": ["option A", "option B", "option C", "option D"],
+      "correctIndex": 0,
+      "explanation": "short explanation"
+    }
+  ]
+}
+${avoidText}`;
         }
 
         function extractQuestionArray(rawText) {
             let text = String(rawText || "").trim();
             text = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-            const parsed = JSON.parse(text);
+
+            let parsed = null;
+            try {
+                parsed = JSON.parse(text);
+            } catch (_) {
+                const firstBrace = text.indexOf("{");
+                const lastBrace = text.lastIndexOf("}");
+                const firstBracket = text.indexOf("[");
+                const lastBracket = text.lastIndexOf("]");
+
+                if (firstBrace !== -1 && lastBrace > firstBrace && (firstBracket === -1 || firstBrace < firstBracket)) {
+                    parsed = JSON.parse(text.slice(firstBrace, lastBrace + 1));
+                } else if (firstBracket !== -1 && lastBracket > firstBracket) {
+                    parsed = JSON.parse(text.slice(firstBracket, lastBracket + 1));
+                } else {
+                    throw new Error("The AI response did not contain valid JSON.");
+                }
+            }
+
             if (Array.isArray(parsed)) return parsed;
             if (parsed && Array.isArray(parsed.questions)) return parsed.questions;
-            throw new Error("The pasted JSON must be an array, or an object containing a questions array.");
+            throw new Error("The JSON response must be an array or an object containing a 'questions' array.");
         }
 
-        function validateChatGPTQuestions(parsed, expectedCount, askedStems = []) {
-            if (!Array.isArray(parsed)) throw new Error("The JSON did not contain a question array.");
-            if (parsed.length !== expectedCount) {
-                throw new Error(`This set requires exactly ${expectedCount} questions, but the pasted JSON contains ${parsed.length}. Ask ChatGPT to return exactly ${expectedCount}.`);
+        function coerceCorrectIndex(val) {
+            if (Number.isInteger(val) && val >= 0 && val <= 3) return val;
+            if (typeof val === "string") {
+                const trimmed = val.trim().toUpperCase();
+                if (["0", "1", "2", "3"].includes(trimmed)) return Number(trimmed);
+                const letterMap = { A: 0, B: 1, C: 2, D: 3 };
+                if (trimmed in letterMap) return letterMap[trimmed];
             }
+            return -1;
+        }
+
+        function sanitizeQuestionsBatch(rawList, askedStems = []) {
+            if (!Array.isArray(rawList)) return [];
             const seen = new Set((askedStems || []).map(normalizeQuestionText));
-            const questions = [];
-            for (let i = 0; i < parsed.length; i++) {
-                const q = parsed[i];
-                if (!q || typeof q.category !== "string" || !q.category.trim() ||
-                    typeof q.question !== "string" || !q.question.trim() ||
-                    !Array.isArray(q.options) || q.options.length !== 4 ||
-                    !q.options.every((o) => typeof o === "string" && o.trim()) ||
-                    new Set(q.options.map((o) => o.trim().toLocaleLowerCase())).size !== 4 ||
-                    !Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex > 3 ||
-                    typeof q.explanation !== "string" || !q.explanation.trim()) {
-                    throw new Error(`Question ${i + 1} is incomplete or invalid. Each item needs category, question, four distinct options, correctIndex (0–3), and explanation.`);
-                }
+            const valid = [];
+
+            for (const q of rawList) {
+                if (!q || typeof q.question !== "string" || !q.question.trim()) continue;
+                if (!Array.isArray(q.options) || q.options.length !== 4) continue;
+                const cleanOptions = q.options.map((o) => String(o ?? "").trim());
+                if (cleanOptions.some((o) => !o)) continue;
+                if (new Set(cleanOptions.map((o) => o.toLocaleLowerCase())).size !== 4) continue;
+
+                const cIdx = coerceCorrectIndex(q.correctIndex);
+                if (cIdx < 0 || cIdx > 3) continue;
+
                 const key = normalizeQuestionText(q.question);
-                if (!key || seen.has(key)) {
-                    throw new Error(`Question ${i + 1} repeats an earlier question. Replace it with a genuinely new question.`);
-                }
+                if (!key || seen.has(key)) continue;
                 seen.add(key);
-                questions.push({
-                    category: q.category.trim(),
+
+                valid.push({
+                    category: (typeof q.category === "string" && q.category.trim()) ? q.category.trim() : "General Knowledge",
                     question: q.question.trim(),
-                    options: q.options.map((o) => o.trim()),
-                    correctIndex: q.correctIndex,
-                    explanation: q.explanation.trim()
+                    options: cleanOptions,
+                    correctIndex: cIdx,
+                    explanation: (typeof q.explanation === "string" && q.explanation.trim()) ? q.explanation.trim() : "Correct option verified."
                 });
             }
-            return questions;
+            return valid;
+        }
+
+        async function callGeminiDirect({ apiKey, model, prompt }) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ role: "user", parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        temperature: 0.7,
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                questions: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            category: { type: "STRING" },
+                                            question: { type: "STRING" },
+                                            options: { type: "ARRAY", items: { type: "STRING" } },
+                                            correctIndex: { type: "INTEGER" },
+                                            explanation: { type: "STRING" }
+                                        },
+                                        required: ["category", "question", "options", "correctIndex", "explanation"]
+                                    }
+                                }
+                            },
+                            required: ["questions"]
+                        }
+                    }
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(data?.error?.message || `Gemini API error (${res.status})`);
+            }
+            const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+            if (!text) throw new Error("Gemini returned an empty response.");
+            return text;
+        }
+
+        async function callOpenAIDirect({ apiKey, model, prompt }) {
+            const res = await fetch("https://api.openai.com/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${apiKey}`
+                },
+                body: JSON.stringify({
+                    model,
+                    temperature: 0.7,
+                    response_format: { type: "json_object" },
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are an expert Kerala PSC Degree Level question setter. Always respond with valid JSON matching the requested schema."
+                        },
+                        { role: "user", content: prompt }
+                    ]
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(data?.error?.message || `OpenAI API error (${res.status})`);
+            }
+            const text = data?.choices?.[0]?.message?.content || "";
+            if (!text) throw new Error("ChatGPT returned an empty response.");
+            return text;
+        }
+
+        async function callClaudeDirect({ apiKey, model, prompt }) {
+            const res = await fetch("https://api.anthropic.com/v1/messages", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-api-key": apiKey,
+                    "anthropic-version": "2023-06-01",
+                    "anthropic-dangerous-direct-browser-access": "true"
+                },
+                body: JSON.stringify({
+                    model,
+                    max_tokens: 8192,
+                    temperature: 0.7,
+                    system: "You are an expert Kerala PSC Degree Level question setter. Output ONLY a single valid JSON object with no markdown fences and no extra commentary.",
+                    messages: [{ role: "user", content: prompt }]
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(data?.error?.message || `Claude API error (${res.status})`);
+            }
+            const text = Array.isArray(data?.content)
+                ? data.content.filter((b) => b.type === "text").map((b) => b.text).join("")
+                : "";
+            if (!text) throw new Error("Claude returned an empty response.");
+            return text;
+        }
+
+        function getBuiltinSet(requestedCount, askedStems = []) {
+            const seen = new Set((askedStems || []).map(normalizeQuestionText));
+            const unseen = FALLBACK_QUESTIONS.filter((q) => !seen.has(normalizeQuestionText(q.question)));
+            const pool = unseen.length >= requestedCount ? unseen : [...unseen, ...FALLBACK_QUESTIONS];
+            const shuffled = [...pool].sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, Math.min(requestedCount, shuffled.length));
+        }
+
+        async function generateAndLaunchSet(nextSetNumber, sourceScreen = "lobby") {
+            if (!isHost(state.roomData) || !state.roomCode || state.isGenerating) return;
+            const room = state.roomData;
+            const provider = room.aiProvider || "gemini";
+            const requestedCount = Math.min(100, Math.max(1, Number(room.questionsPerSet) || 25));
+            const topicFocus = room.topicFocus || "Full Kerala PSC Degree Level Mix";
+            const customFocus = room.customFocus || "";
+            const difficulty = room.difficulty || "Degree Level Standard";
+
+            if (provider !== "builtin") {
+                const vault = readAiVault();
+                const cfg = vault[provider];
+                if (!cfg || !cfg.apiKey) {
+                    showToast(`Please add your ${PROVIDER_LABELS[provider]} API key first.`, "warn");
+                    openAiKeysModal(provider, () => generateAndLaunchSet(nextSetNumber, sourceScreen));
+                    return;
+                }
+            }
+
+            state.isGenerating = true;
+            const roomRef = getRoomRef(state.roomCode);
+            const providerLabel = PROVIDER_LABELS[provider] || "AI";
+
+            try {
+                await updateDoc(roomRef, {
+                    status: "generating",
+                    setNumber: nextSetNumber,
+                    questionsPerSet: requestedCount,
+                    lastNotice: `Generating Set #${nextSetNumber} via ${providerLabel}...`
+                });
+
+                const priorStems = Array.isArray(room.askedStems) ? [...room.askedStems] : [];
+                let collected = [];
+
+                if (provider === "builtin") {
+                    collected = getBuiltinSet(requestedCount, priorStems);
+                } else {
+                    const vault = readAiVault();
+                    const { apiKey, model } = vault[provider];
+                    const batchSize = 25;
+                    let attempt = 0;
+
+                    while (collected.length < requestedCount && attempt < 6) {
+                        attempt++;
+                        const remaining = requestedCount - collected.length;
+                        const askCount = Math.min(batchSize, remaining + (remaining > 3 ? 2 : 1));
+                        const progressMsg = requestedCount > batchSize
+                            ? `Generating via ${providerLabel} (${model}) — ${collected.length} / ${requestedCount} ready...`
+                            : `Generating ${requestedCount} questions via ${providerLabel} (${model})...`;
+                        document.getElementById("generatingSubtext").textContent = progressMsg;
+
+                        const prompt = buildAiGenerationPrompt({
+                            setNumber: nextSetNumber,
+                            count: askCount,
+                            topicFocus,
+                            customFocus,
+                            difficulty,
+                            askedStems: [...priorStems, ...collected.map((q) => q.question)]
+                        });
+
+                        let rawResponse = "";
+                        if (provider === "gemini") {
+                            rawResponse = await callGeminiDirect({ apiKey, model, prompt });
+                        } else if (provider === "openai") {
+                            rawResponse = await callOpenAIDirect({ apiKey, model, prompt });
+                        } else if (provider === "claude") {
+                            rawResponse = await callClaudeDirect({ apiKey, model, prompt });
+                        }
+
+                        const extracted = extractQuestionArray(rawResponse);
+                        const cleanBatch = sanitizeQuestionsBatch(extracted, [
+                            ...priorStems,
+                            ...collected.map((q) => q.question)
+                        ]);
+
+                        collected.push(...cleanBatch);
+                    }
+
+                    if (collected.length < requestedCount) {
+                        throw new Error(`${providerLabel} returned ${collected.length} valid unique questions out of ${requestedCount} requested. Please try again or reduce the question count.`);
+                    }
+                    collected = collected.slice(0, requestedCount);
+                }
+
+                await hostLaunchSet(nextSetNumber, collected, `${providerLabel} (${topicFocus})`);
+            } catch (err) {
+                const msg = err.message || String(err);
+                showGlobalError(`${providerLabel} generation failed: ${msg}`);
+                try {
+                    await updateDoc(roomRef, { status: sourceScreen === "leaderboard" ? "leaderboard" : "lobby" });
+                } catch (_) { /* ignore */ }
+            } finally {
+                state.isGenerating = false;
+            }
         }
 
         function openQuestionImportModal(nextSetNumber) {
@@ -1630,12 +2286,15 @@ async function initFirebase(configOverride = null) {
             try {
                 const parsed = extractQuestionArray(document.getElementById("chatGPTQuestionsJson").value);
                 const askedStems = Array.isArray(room.askedStems) ? room.askedStems : [];
-                const questions = validateChatGPTQuestions(parsed, expectedCount, askedStems);
+                const questions = sanitizeQuestionsBatch(parsed, askedStems);
+                if (questions.length !== expectedCount) {
+                    throw new Error(`Expected ${expectedCount} valid unique questions, found ${questions.length}.`);
+                }
                 status.className = "rounded-xl border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-xs text-emerald-200";
                 status.textContent = `Validated ${questions.length} questions. Launching Set ${state.pendingSetNumber}…`;
                 status.classList.remove("hidden");
                 document.getElementById("questionImportModal").classList.add("hidden");
-                await hostLaunchSet(state.pendingSetNumber, questions);
+                await hostLaunchSet(state.pendingSetNumber, questions, "Custom JSON");
             } catch (err) {
                 status.className = "rounded-xl border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs text-rose-200";
                 status.textContent = err.message || "Could not validate the pasted question set.";
@@ -1643,27 +2302,15 @@ async function initFirebase(configOverride = null) {
             }
         }
 
-        async function hostLaunchSet(nextSetNumber, questions) {
+        async function hostLaunchSet(nextSetNumber, questions, sourceLabel = "AI") {
             if (!isHost(state.roomData) || !state.roomCode) return;
             const room = state.roomData;
             const roomRef = getRoomRef(state.roomCode);
-            const requestedCount = Math.min(100, Math.max(1, Number(room.questionsPerSet) || 25));
-            if (!Array.isArray(questions) || questions.length !== requestedCount) {
-                showToast(`Prepare exactly ${requestedCount} ChatGPT questions before launching.`, "warn");
-                return;
-            }
 
             try {
-                await updateDoc(roomRef, {
-                    status: "generating",
-                    setNumber: nextSetNumber,
-                    questionsPerSet: requestedCount,
-                    lastNotice: "Host is loading a ChatGPT-generated question set…"
-                });
-
                 const askedStems = Array.isArray(room.askedStems) ? room.askedStems : [];
                 const newStems = questions.map((q) => q.question);
-                const combinedStems = [...askedStems, ...newStems].slice(-200);
+                const combinedStems = [...askedStems, ...newStems].slice(-250);
                 const participants = getOrderedParticipants(room);
                 const updates = {
                     status: "question",
@@ -1673,9 +2320,9 @@ async function initFirebase(configOverride = null) {
                     activeParticipantId: participants[0]?.id || null,
                     answers: {},
                     questionsJson: JSON.stringify(questions),
-                    questionsPerSet: requestedCount,
+                    questionsPerSet: questions.length,
                     askedStems: combinedStems,
-                    lastNotice: `Set #${nextSetNumber}: ${questions.length} ChatGPT-generated questions are live.`
+                    lastNotice: `Set #${nextSetNumber}: ${questions.length} questions generated via ${sourceLabel} are live!`
                 };
 
                 participants.forEach((p) => {
@@ -1693,7 +2340,7 @@ async function initFirebase(configOverride = null) {
         }
 
         /* =====================================================================
-           11. ANSWERING, PASSING, REVEAL & SCORING (ATOMIC TRANSACTIONS)
+           12. ANSWERING, PASSING, REVEAL & SCORING (ATOMIC TRANSACTIONS)
            ===================================================================== */
         async function submitAnswer(optionIndex) {
             const room = state.roomData;
@@ -1738,7 +2385,6 @@ async function initFirebase(configOverride = null) {
                     }
                 }
             } else {
-                // Turn-Based Mode: active participant or Host submits and immediately reveals
                 try {
                     await runTransaction(state.db, async (tx) => {
                         const snap = await tx.get(roomRef);
@@ -1838,7 +2484,6 @@ async function initFirebase(configOverride = null) {
                     const answers = latest.answers || {};
                     const participants = latest.participants || {};
 
-                    // Sort correct respondents by timestamp for Speed Bonus (+5 / +3 / +1)
                     const correctEntries = Object.entries(answers)
                         .filter(([, ans]) => ans && ans.optionIndex === q.correctIndex)
                         .sort((a, b) => (a[1].submittedAt || 0) - (b[1].submittedAt || 0));
@@ -1921,7 +2566,7 @@ async function initFirebase(configOverride = null) {
         }
 
         /* =====================================================================
-           12. SYNCED COUNTDOWN TIMER & AUTO-REVEAL
+           13. SYNCED COUNTDOWN TIMER & AUTO-REVEAL
            ===================================================================== */
         function clearTimerLoop() {
             if (state.timerInterval) {
@@ -1995,28 +2640,24 @@ async function initFirebase(configOverride = null) {
         }
 
         /* =====================================================================
-           13. UI RENDERING ENGINE
+           14. UI RENDERING ENGINE
            ===================================================================== */
         function renderRoomState(room) {
             const hostFlag = isHost(room);
             document.getElementById("headerManagePlayersBtn").classList.toggle("hidden", !hostFlag);
 
-            // Refresh Manage Players modal if open
             if (hostFlag && !document.getElementById("managePlayersModal").classList.contains("hidden")) {
                 renderManagePlayersModal();
             }
 
-            // Refresh Claim Seat modal if open
             if (!document.getElementById("claimSeatModal").classList.contains("hidden")) {
                 renderClaimSeatModal(room);
             }
 
-            // Show the host's generation result to every connected device once per set.
             if (room.status === "question" && state.lastRenderedStatus !== "question" && room.lastNotice) {
-                showToast(room.lastNotice, room.lastNotice.toLowerCase().includes("backup") || room.lastNotice.toLowerCase().includes("built-in bank") || room.lastNotice.toLowerCase().includes("failed") ? "warn" : "info");
+                showToast(room.lastNotice, "info");
             }
 
-            // Trigger sound cues on status transitions
             if (room.status === "reveal" && state.lastRenderedStatus !== "reveal") {
                 const myP = getMyParticipant(room);
                 const myAns = myP ? room.answers?.[myP.id] : null;
@@ -2040,7 +2681,11 @@ async function initFirebase(configOverride = null) {
             } else if (room.status === "generating") {
                 clearTimerLoop();
                 showScreen("generatingScreen");
-                document.getElementById("generatingTitle").textContent = `Loading ChatGPT Set #${room.setNumber || 1} (${room.questionsPerSet || 25} Questions)...`;
+                const pLabel = PROVIDER_LABELS[room.aiProvider] || "AI";
+                document.getElementById("generatingTitle").textContent = `Generating Set #${room.setNumber || 1} via ${pLabel}...`;
+                if (!state.isGenerating) {
+                    document.getElementById("generatingSubtext").textContent = room.lastNotice || "Host is generating fresh Kerala PSC Degree Level questions...";
+                }
             } else if (room.status === "question" || room.status === "reveal") {
                 showScreen("arenaScreen");
                 renderArena(room);
@@ -2069,7 +2714,6 @@ async function initFirebase(configOverride = null) {
                 ? "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/40"
                 : "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-200 border border-indigo-400/40";
 
-            // My seat status bar
             const statusText = document.getElementById("mySeatStatusText");
             const actionsBox = document.getElementById("mySeatActions");
             if (myP) {
@@ -2085,7 +2729,6 @@ async function initFirebase(configOverride = null) {
                 actionsBox.innerHTML = "";
             }
 
-            // Seats Grid
             const grid = document.getElementById("lobbySeatsGrid");
             grid.innerHTML = "";
             participants.forEach((p) => {
@@ -2133,25 +2776,36 @@ async function initFirebase(configOverride = null) {
                 grid.appendChild(card);
             });
 
-            // Sync Settings UI
+            // Sync Show & AI Settings
             const s = room.settings || { mode: "simultaneous", timerSeconds: 30, negativeMarking: false, speedBonus: true };
             const modeEl = document.getElementById("settingModeSelect");
             const timerEl = document.getElementById("settingTimerSelect");
             const negEl = document.getElementById("settingNegToggle");
             const speedEl = document.getElementById("settingSpeedToggle");
+            const providerEl = document.getElementById("settingAiProvider");
+            const topicEl = document.getElementById("settingTopicFocus");
+            const customFocusEl = document.getElementById("settingCustomFocus");
+            const diffEl = document.getElementById("settingDifficulty");
+            const qCountEl = document.getElementById("settingQuestionCount");
 
             modeEl.value = s.mode || "simultaneous";
             timerEl.value = String(s.timerSeconds ?? 30);
             negEl.checked = Boolean(s.negativeMarking);
             speedEl.checked = Boolean(s.speedBonus);
-            const qCountEl = document.getElementById("settingQuestionCount");
+            providerEl.value = room.aiProvider || "gemini";
+            topicEl.value = room.topicFocus || "Full Kerala PSC Degree Level Mix";
+            if (document.activeElement !== customFocusEl) {
+                customFocusEl.value = room.customFocus || "";
+            }
+            diffEl.value = room.difficulty || "Degree Level Standard";
             qCountEl.value = String(Math.min(100, Math.max(1, Number(room.questionsPerSet) || 25)));
             document.getElementById("startSetQuestionCount").textContent = qCountEl.value;
-            qCountEl.disabled = !hostFlag;
 
-            [modeEl, timerEl, negEl, speedEl].forEach((el) => {
+            [modeEl, timerEl, negEl, speedEl, providerEl, topicEl, customFocusEl, diffEl, qCountEl].forEach((el) => {
                 el.disabled = !hostFlag;
             });
+            document.getElementById("lobbyOpenAiKeysBtn").classList.toggle("hidden", !hostFlag);
+            updateLobbyProviderStatus();
 
             document.getElementById("settingsLockNote").textContent = hostFlag ? "You can edit" : "Host controlled";
             document.getElementById("hostStartContainer").classList.toggle("hidden", !hostFlag);
@@ -2177,7 +2831,6 @@ async function initFirebase(configOverride = null) {
             document.getElementById("arenaModePill").textContent = isSim ? "Simultaneous" : "Turn-Based";
             document.getElementById("arenaClaimSeatBtn").classList.toggle("hidden", Boolean(myP));
 
-            // Render Scoreboard Cards
             const sb = document.getElementById("arenaScoreboard");
             sb.innerHTML = "";
             participants.forEach((p) => {
@@ -2238,7 +2891,6 @@ async function initFirebase(configOverride = null) {
 
             if (!q) return;
 
-            // Question Text & Banner
             document.getElementById("questionText").textContent = q.question;
             const bannerText = document.getElementById("arenaBannerText");
             const progressText = document.getElementById("arenaAnswerProgress");
@@ -2269,7 +2921,6 @@ async function initFirebase(configOverride = null) {
                 progressText.textContent = "Turn-Based";
             }
 
-            // Options Grid
             const optionsGrid = document.getElementById("optionsGrid");
             optionsGrid.innerHTML = "";
             const letters = ["A", "B", "C", "D"];
@@ -2291,7 +2942,6 @@ async function initFirebase(configOverride = null) {
                     extraClass = "option-locked";
                 }
 
-                // Show which players picked this option on Reveal
                 let votersHtml = "";
                 if (isReveal) {
                     const pickers = participants.filter((p) => answers[p.id] && answers[p.id].optionIndex === idx);
@@ -2319,7 +2969,6 @@ async function initFirebase(configOverride = null) {
                 optionsGrid.appendChild(btn);
             });
 
-            // Explanation Box
             const expBox = document.getElementById("explanationBox");
             if (isReveal) {
                 expBox.classList.remove("hidden");
@@ -2339,12 +2988,10 @@ async function initFirebase(configOverride = null) {
                 expBox.classList.add("hidden");
             }
 
-            // Pass button (Turn-based mode only)
             const passBtn = document.getElementById("passTurnBtn");
             const canPass = !isSim && !isReveal && (hostFlag || (myP && myP.id === room.activeParticipantId));
             passBtn.classList.toggle("hidden", !canPass);
 
-            // Host controls
             document.getElementById("hostArenaControls").classList.toggle("hidden", !hostFlag);
             document.getElementById("hostRevealBtn").classList.toggle("hidden", isReveal);
             const nextBtn = document.getElementById("hostNextQBtn");
@@ -2360,10 +3007,14 @@ async function initFirebase(configOverride = null) {
                 return (b.totalScore || 0) - (a.totalScore || 0);
             });
 
-            document.getElementById("lbSetNum").textContent = room.setNumber || 1;
+            const setNum = room.setNumber || 1;
+            document.getElementById("lbSetNum").textContent = setNum;
+            document.getElementById("lbNextSetNumLabel").textContent = setNum + 1;
+            document.getElementById("lbNextCountLabel").textContent = Math.min(100, Math.max(1, Number(room.questionsPerSet) || 25));
+
             const top = ranked[0];
             document.getElementById("lbWinnerSubtitle").textContent = top
-                ? `${top.name} leads Set #${room.setNumber || 1} with ${top.setScore || 0} points!`
+                ? `${top.name} leads Set #${setNum} with ${top.setScore || 0} points!`
                 : "Set complete!";
 
             const list = document.getElementById("leaderboardList");
@@ -2408,6 +3059,15 @@ async function initFirebase(configOverride = null) {
                 list.appendChild(row);
             });
 
+            if (hostFlag) {
+                document.getElementById("lbAiProvider").value = room.aiProvider || "gemini";
+                document.getElementById("lbTopicFocus").value = room.topicFocus || "Full Kerala PSC Degree Level Mix";
+                const lbCustom = document.getElementById("lbCustomFocus");
+                if (document.activeElement !== lbCustom) {
+                    lbCustom.value = room.customFocus || "";
+                }
+            }
+
             document.getElementById("hostLeaderboardActions").classList.toggle("hidden", !hostFlag);
             document.getElementById("guestLeaderboardNote").classList.toggle("hidden", hostFlag);
         }
@@ -2430,7 +3090,7 @@ async function initFirebase(configOverride = null) {
         }
 
         /* =====================================================================
-           14. EXPOSE SAFE HANDLERS & WIRE UP STATIC DOM EVENTS
+           15. EXPOSE SAFE HANDLERS & WIRE UP STATIC DOM EVENTS
            ===================================================================== */
         window.KPSC = {
             claimSeat,
@@ -2438,6 +3098,7 @@ async function initFirebase(configOverride = null) {
             hostSavePlayer,
             hostFreeSeat,
             hostRemovePlayer,
+            openAiKeysModal,
             openInlineEditName() {
                 const myP = getMyParticipant(state.roomData);
                 if (!myP) return;
@@ -2447,10 +3108,29 @@ async function initFirebase(configOverride = null) {
             }
         };
 
-        // Static UI Listeners
+        // AI Keys Modal Events
+        document.getElementById("headerAiKeysBtn").addEventListener("click", () => openAiKeysModal());
+        document.getElementById("landingConfigureAiBtn").addEventListener("click", () => openAiKeysModal());
+        document.getElementById("lobbyOpenAiKeysBtn").addEventListener("click", () => {
+            openAiKeysModal(document.getElementById("settingAiProvider").value);
+        });
+        document.getElementById("lbConfigureKeysBtn").addEventListener("click", () => {
+            openAiKeysModal(document.getElementById("lbAiProvider").value);
+        });
+        document.getElementById("closeAiKeysModalBtn").addEventListener("click", () => {
+            state.pendingPostSaveAction = null;
+            document.getElementById("aiKeysModal").classList.add("hidden");
+        });
+        document.getElementById("cancelAiKeysBtn").addEventListener("click", () => {
+            state.pendingPostSaveAction = null;
+            document.getElementById("aiKeysModal").classList.add("hidden");
+        });
+        document.getElementById("saveAiKeysBtn").addEventListener("click", saveAiKeysFromModal);
+        document.getElementById("clearAiKeysBtn").addEventListener("click", clearAllAiKeys);
+
+        // Firebase & Manual JSON Modal Events
         document.getElementById("saveFirebaseConfigBtn").addEventListener("click", saveFirebaseConfigAndConnect);
         document.getElementById("clearFirebaseConfigBtn").addEventListener("click", clearSavedFirebaseConfig);
-        document.getElementById("settingQuestionCount").addEventListener("change", hostUpdateSettings);
         document.getElementById("closeQuestionImportBtn").addEventListener("click", () => {
             document.getElementById("questionImportModal").classList.add("hidden");
         });
@@ -2458,12 +3138,6 @@ async function initFirebase(configOverride = null) {
             document.getElementById("questionImportModal").classList.add("hidden");
         });
         document.getElementById("launchImportedQuestionsBtn").addEventListener("click", launchImportedQuestionSet);
-        document.getElementById("copyChatGPTPromptBtn").addEventListener("click", () => {
-            const room = state.roomData;
-            const count = Math.min(100, Math.max(1, Number(room?.questionsPerSet) || 25));
-            const setNum = state.pendingSetNumber || room?.setNumber || 1;
-            copyTextSafe(buildChatGPTQuestionPrompt(setNum, count, room?.askedStems || []), "ChatGPT prompt copied. Paste it into this ChatGPT conversation.");
-        });
         document.getElementById("dismissErrorBtn").addEventListener("click", () => {
             document.getElementById("globalErrorBanner").classList.add("hidden");
         });
@@ -2514,18 +3188,44 @@ async function initFirebase(configOverride = null) {
             document.getElementById("inlineEditNameBar").classList.add("hidden");
         });
 
-        // Settings listeners
-        ["settingModeSelect", "settingTimerSelect", "settingNegToggle", "settingSpeedToggle"].forEach((id) => {
+        // Show & AI Settings Listeners
+        [
+            "settingModeSelect",
+            "settingTimerSelect",
+            "settingNegToggle",
+            "settingSpeedToggle",
+            "settingAiProvider",
+            "settingTopicFocus",
+            "settingCustomFocus",
+            "settingDifficulty",
+            "settingQuestionCount"
+        ].forEach((id) => {
             document.getElementById(id).addEventListener("change", hostUpdateSettings);
         });
 
-        // Start & Next Set
-        document.getElementById("startShowBtn").addEventListener("click", () => {
+        ["lbAiProvider", "lbTopicFocus", "lbCustomFocus"].forEach((id) => {
+            document.getElementById(id).addEventListener("change", hostUpdateLeaderboardAiPrefs);
+        });
+
+        // Direct AI Generation Launch Buttons
+        document.getElementById("startShowBtn").addEventListener("click", async () => {
+            await hostUpdateSettings();
+            const setNum = state.roomData?.setNumber || 1;
+            await generateAndLaunchSet(setNum, "lobby");
+        });
+
+        document.getElementById("openManualImportLobbyBtn").addEventListener("click", () => {
             const setNum = state.roomData?.setNumber || 1;
             openQuestionImportModal(setNum);
         });
 
-        document.getElementById("lbNextSetBtn").addEventListener("click", () => {
+        document.getElementById("lbNextSetBtn").addEventListener("click", async () => {
+            await hostUpdateLeaderboardAiPrefs();
+            const nextSet = (state.roomData?.setNumber || 1) + 1;
+            await generateAndLaunchSet(nextSet, "leaderboard");
+        });
+
+        document.getElementById("lbManualImportBtn").addEventListener("click", () => {
             const nextSet = (state.roomData?.setNumber || 1) + 1;
             openQuestionImportModal(nextSet);
         });
@@ -2566,7 +3266,7 @@ async function initFirebase(configOverride = null) {
             joinAsCustomParticipant(document.getElementById("claimModalCustomInput").value);
         });
 
-        // Keyboard Shortcuts (A-D / 1-4 to answer, Enter for Host next question)
+        // Keyboard Shortcuts
         window.addEventListener("keydown", (e) => {
             const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
             if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -2582,13 +3282,14 @@ async function initFirebase(configOverride = null) {
             }
         });
 
-        // Start Firebase initialization on load
+        // Initialize on Load
         window.addEventListener("load", () => {
             showScreen("landingScreen");
+            refreshAiVaultIndicators();
             try {
                 const storedConfig = localStorage.getItem("kpsc_quiz_firebase_config_v1");
                 if (storedConfig) document.getElementById("firebaseConfigInput").value = JSON.stringify(JSON.parse(storedConfig), null, 2);
-            } catch (_) { /* config can be pasted manually */ }
+            } catch (_) { /* ignore */ }
             initFirebase();
         });
     </script>
