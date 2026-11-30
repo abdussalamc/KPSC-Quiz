@@ -148,10 +148,7 @@
                 <h2 class="font-display font-black text-3xl sm:text-5xl text-white tracking-tight leading-tight">
                     Kerala PSC <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500">Degree Level</span> GK Show
                 </h2>
-                <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto mt-3">
-                    
-                </p>
-
+                
                 <!-- AI Studio API Keys Summary Card -->
                 <div class="mt-7 rounded-2xl bg-slate-950/75 border border-emerald-400/30 p-4 sm:p-5 text-left">
                     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -261,8 +258,7 @@
                     <h2 class="font-display font-black text-2xl sm:text-3xl text-white mt-1">
                         Room Code: <span id="lobbyRoomCode" class="text-amber-400 tracking-[0.2em]">-----</span>
                     </h2>
-                    <p class="text-xs sm:text-sm text-slate-300 mt-1">
-                    </p>
+                   
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
                     <button id="copyCodeBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-xs sm:text-sm font-bold text-white transition cursor-pointer">
@@ -1492,8 +1488,12 @@
                 }
 
                 const defaultParticipants = {
-                   const DEFAULT_PLAYERS = ["Player 1", "Player 2", "Player 3", "Player 4"];
-                };
+                   const defaultParticipants = {
+  p_player1: { id: "p_player1", name: "Player 1", initials: "P1", colorIdx: 0, claimedBy: null, order: 0, setScore: 0, totalScore: 0, correct: 0, attempted: 0, setCorrect: 0, setAttempted: 0 },
+  p_player2: { id: "p_player2", name: "Player 2", initials: "P2", colorIdx: 1, claimedBy: null, order: 1, setScore: 0, totalScore: 0, correct: 0, attempted: 0, setCorrect: 0, setAttempted: 0 },
+  p_player3: { id: "p_player3", name: "Player 3", initials: "P3", colorIdx: 2, claimedBy: null, order: 2, setScore: 0, totalScore: 0, correct: 0, attempted: 0, setCorrect: 0, setAttempted: 0 },
+  p_player4: { id: "p_player4", name: "Player 4", initials: "P4", colorIdx: 3, claimedBy: null, order: 3, setScore: 0, totalScore: 0, correct: 0, attempted: 0, setCorrect: 0, setAttempted: 0 }
+};
 
                 const initialRoom = {
                     roomCode: code,
