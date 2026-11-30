@@ -926,177 +926,182 @@
             }
         }
 
-        /* =====================================================================
-           6. FIREBASE INITIALIZATION & AUTHENTICATION
-           ===================================================================== */
-        function readFirebaseConfig() {
-            try {
-                if (typeof __firebase_config !== "undefined" && __firebase_config) {
-                    return typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
-                }
-            } catch (err) {
-                throw new Error("Invalid runtime Firebase configuration: " + err.message);
-            }
-            try {
-                const saved = localStorage.getItem("kpsc_quiz_firebase_config_v1");
-                return saved ? JSON.parse(saved) : null;
-            } catch (err) {
-                throw new Error("Could not read the saved Firebase configuration: " + err.message);
-            }
+/* =====================================================================
+   6. FIREBASE INITIALIZATION & AUTHENTICATION
+   ===================================================================== */
+const DEFAULT_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA4Op_p4JAcMPzvroMdXCXeYT5H5Dofsos",
+  authDomain: "kpsc-quiz-championship.firebaseapp.com",
+  projectId: "kpsc-quiz-championship",
+  storageBucket: "kpsc-quiz-championship.firebasestorage.app",
+  messagingSenderId: "477807540877",
+  appId: "1:477807540877:web:604c221f6ac5fa8d9240c4",
+  measurementId: "G-ZZLG0KJ84Q"
+};
+
+function readFirebaseConfig() {
+  try {
+    if (typeof __firebase_config !== "undefined" && __firebase_config) {
+      return typeof __firebase_config === "string"
+        ? JSON.parse(__firebase_config)
+        : __firebase_config;
+    }
+  } catch (err) {
+    throw new Error("Invalid runtime Firebase configuration: " + err.message);
+  }
+  try {
+    const saved = localStorage.getItem("kpsc_quiz_firebase_config_v1");
+    if (saved) return JSON.parse(saved);
+  } catch (err) {
+    throw new Error("Could not read the saved Firebase configuration: " + err.message);
+  }
+  return { ...DEFAULT_FIREBASE_CONFIG };
+}
+
+function setSetupStatus(message, configured = false) {
+  const status = document.getElementById("setupStatusText");
+  const badge = document.getElementById("setupSavedBadge");
+  if (status) status.textContent = message;
+  if (badge) {
+    badge.textContent = configured ? "Config saved" : "Not configured";
+    badge.className = configured
+      ? "px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold border border-emerald-500/30"
+      : "px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold";
+  }
+}
+
+async function saveFirebaseConfigAndConnect() {
+  const input = document.getElementById("firebaseConfigInput");
+  const button = document.getElementById("saveFirebaseConfigBtn");
+  try {
+    const config = JSON.parse(input.value.trim());
+    if (!config || !config.apiKey || !config.projectId || !config.appId) {
+      throw new Error("The JSON must include apiKey, projectId, and appId from your Firebase Web App config.");
+    }
+    localStorage.setItem("kpsc_quiz_firebase_config_v1", JSON.stringify(config));
+    setSetupStatus("Configuration saved. Connecting to Firebase…", true);
+    button.disabled = true;
+    await initFirebase(config);
+  } catch (err) {
+    setSetupStatus(err.message || "Could not save Firebase configuration.", false);
+    showToast(err.message || "Invalid Firebase configuration.", "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function clearSavedFirebaseConfig() {
+  try {
+    localStorage.removeItem("kpsc_quiz_firebase_config_v1");
+  } catch (_) { /* ignore */ }
+  document.getElementById("firebaseConfigInput").value = "";
+  setSetupStatus("Saved configuration cleared. Using default Firebase configuration.", true);
+  if (state.unsubscribeRoom) state.unsubscribeRoom();
+  state.unsubscribeRoom = null;
+  if (state.firebaseApp) {
+    try { await deleteApp(state.firebaseApp); } catch (_) { /* app may already be closed */ }
+  }
+  state.firebaseApp = null;
+  state.db = null;
+  state.auth = null;
+  state.authUser = null;
+  state.authReady = false;
+  state.roomCode = null;
+  state.roomData = null;
+  setConnPill("connecting", "Connecting...");
+  document.getElementById("createRoomBtn").disabled = true;
+  document.getElementById("joinRoomBtn").disabled = true;
+  showScreen("landingScreen");
+  await initFirebase();
+}
+
+async function initFirebase(configOverride = null) {
+  document.getElementById("footerSessionInfo").textContent = `Device ID: ${clientId}`;
+  setConnPill("connecting", "Connecting...");
+  if (state.db && state.authReady) {
+    setConnPill("connected", "Connected");
+    document.getElementById("createRoomBtn").disabled = false;
+    document.getElementById("joinRoomBtn").disabled = false;
+    return;
+  }
+  let parsedConfig = configOverride;
+  try {
+    if (!parsedConfig) parsedConfig = readFirebaseConfig();
+  } catch (err) {
+    setConnPill("error", "Config Error");
+    setSetupStatus(err.message, false);
+    return;
+  }
+  if (!parsedConfig || !parsedConfig.apiKey || !parsedConfig.projectId || !parsedConfig.appId) {
+    setConnPill("error", "Setup Required");
+    setSetupStatus("Paste your Firebase Web App configuration above, then select Save config & connect.", false);
+    return;
+  }
+  try {
+    state.firebaseApp = initializeApp(parsedConfig);
+    state.db = getFirestore(state.firebaseApp);
+    state.auth = getAuth(state.firebaseApp);
+    const token = (typeof __initial_auth_token !== "undefined" && __initial_auth_token)
+      ? String(__initial_auth_token).trim()
+      : "";
+    if (token) {
+      await signInWithCustomToken(state.auth, token);
+    } else {
+      await signInAnonymously(state.auth);
+    }
+    await new Promise((resolve, reject) => {
+      let settled = false;
+      const timeout = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          reject(new Error("Firebase authentication timed out. Check Anonymous sign-in is enabled."));
         }
-
-        function setSetupStatus(message, configured = false) {
-            const status = document.getElementById("setupStatusText");
-            const badge = document.getElementById("setupSavedBadge");
-            if (status) status.textContent = message;
-            if (badge) {
-                badge.textContent = configured ? "Config saved" : "Not configured";
-                badge.className = configured
-                    ? "px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold border border-emerald-500/30"
-                    : "px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold";
-            }
+      }, 15000);
+      const unsub = onAuthStateChanged(state.auth, (user) => {
+        if (user && !settled) {
+          settled = true;
+          clearTimeout(timeout);
+          state.authUser = user;
+          state.authReady = true;
+          unsub();
+          resolve();
         }
-
-        async function saveFirebaseConfigAndConnect() {
-            const input = document.getElementById("firebaseConfigInput");
-            const button = document.getElementById("saveFirebaseConfigBtn");
-            try {
-                const config = JSON.parse(input.value.trim());
-                if (!config || !config.apiKey || !config.projectId || !config.appId) {
-                    throw new Error("The JSON must include apiKey, projectId, and appId from your Firebase Web App config.");
-                }
-                localStorage.setItem("kpsc_quiz_firebase_config_v1", JSON.stringify(config));
-                setSetupStatus("Configuration saved. Connecting to Firebase…", true);
-                button.disabled = true;
-                await initFirebase(config);
-            } catch (err) {
-                setSetupStatus(err.message || "Could not save Firebase configuration.", false);
-                showToast(err.message || "Invalid Firebase configuration.", "error");
-            } finally {
-                button.disabled = false;
-            }
+      }, (err) => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timeout);
+          unsub();
+          reject(err);
         }
-
-        async function clearSavedFirebaseConfig() {
-            try { localStorage.removeItem("kpsc_quiz_firebase_config_v1"); } catch (_) { /* ignore */ }
-            document.getElementById("firebaseConfigInput").value = "";
-            setSetupStatus("Saved configuration cleared. Live rooms are disconnected until you reconnect.", false);
-            if (state.unsubscribeRoom) state.unsubscribeRoom();
-            state.unsubscribeRoom = null;
-            if (state.firebaseApp) {
-                try { await deleteApp(state.firebaseApp); } catch (_) { /* app may already be closed */ }
-            }
-            state.firebaseApp = null;
-            state.db = null;
-            state.auth = null;
-            state.authUser = null;
-            state.authReady = false;
-            state.roomCode = null;
-            state.roomData = null;
-            setConnPill("error", "Setup Required");
-            document.getElementById("createRoomBtn").disabled = true;
-            document.getElementById("joinRoomBtn").disabled = true;
-            showScreen("landingScreen");
-        }
-
-        async function initFirebase(configOverride = null) {
-            document.getElementById("footerSessionInfo").textContent = `Device ID: ${clientId}`;
-            setConnPill("connecting", "Connecting...");
-
-            if (state.db && state.authReady) {
-                setConnPill("connected", "Connected");
-                document.getElementById("createRoomBtn").disabled = false;
-                document.getElementById("joinRoomBtn").disabled = false;
-                return;
-            }
-
-            let parsedConfig = configOverride;
-            try {
-                if (!parsedConfig) parsedConfig = readFirebaseConfig();
-            } catch (err) {
-                setConnPill("error", "Config Error");
-                setSetupStatus(err.message, false);
-                return;
-            }
-
-            if (!parsedConfig || !parsedConfig.apiKey || !parsedConfig.projectId || !parsedConfig.appId) {
-                setConnPill("error", "Setup Required");
-                setSetupStatus("Paste your Firebase Web App configuration above, then select Save config & connect.", false);
-                return;
-            }
-
-            try {
-                // This app initializes Firebase once per browser page.
-                state.firebaseApp = initializeApp(parsedConfig);
-                state.db = getFirestore(state.firebaseApp);
-                state.auth = getAuth(state.firebaseApp);
-
-                const token = (typeof __initial_auth_token !== "undefined" && __initial_auth_token)
-                    ? String(__initial_auth_token).trim()
-                    : "";
-
-                if (token) {
-                    await signInWithCustomToken(state.auth, token);
-                } else {
-                    await signInAnonymously(state.auth);
-                }
-
-                await new Promise((resolve, reject) => {
-                    let settled = false;
-                    const timeout = setTimeout(() => {
-                        if (!settled) {
-                            settled = true;
-                            reject(new Error("Firebase authentication timed out. Check Anonymous sign-in is enabled."));
-                        }
-                    }, 15000);
-                    const unsub = onAuthStateChanged(state.auth, (user) => {
-                        if (user && !settled) {
-                            settled = true;
-                            clearTimeout(timeout);
-                            state.authUser = user;
-                            state.authReady = true;
-                            unsub();
-                            resolve();
-                        }
-                    }, (err) => {
-                        if (!settled) {
-                            settled = true;
-                            clearTimeout(timeout);
-                            unsub();
-                            reject(err);
-                        }
-                    });
-                });
-
-                setConnPill("connected", "Connected");
-                setSetupStatus("Firebase connected. This browser is ready for live rooms.", true);
-                document.getElementById("createRoomBtn").disabled = false;
-                document.getElementById("joinRoomBtn").disabled = false;
-
-                try {
-                    document.getElementById("firebaseConfigInput").value = JSON.stringify(parsedConfig, null, 2);
-                    const params = new URLSearchParams(window.location.search);
-                    const urlRoom = (params.get("room") || "").trim().toUpperCase();
-                    if (urlRoom && urlRoom.length === 5) {
-                        document.getElementById("joinCodeInput").value = urlRoom;
-                        showToast(`Room ${urlRoom} detected from link. Click Join to enter!`, "info");
-                    }
-                } catch (_) { /* ignore URL or storage UI errors */ }
-            } catch (err) {
-                state.db = null;
-                state.auth = null;
-                state.authReady = false;
-                if (state.firebaseApp) {
-                    try { await deleteApp(state.firebaseApp); } catch (_) { /* ignore cleanup errors */ }
-                    state.firebaseApp = null;
-                }
-                setConnPill("error", "Connection Failed");
-                const message = err.message || String(err);
-                setSetupStatus("Connection failed: " + message, false);
-                showGlobalError("Could not connect to Firebase. Check the Web App config, Anonymous Authentication, Firestore database, and rules. " + message);
-            }
-        }
-
+      });
+    });
+    setConnPill("connected", "Connected");
+    setSetupStatus("Firebase connected. This browser is ready for live rooms.", true);
+    document.getElementById("createRoomBtn").disabled = false;
+    document.getElementById("joinRoomBtn").disabled = false;
+    try {
+      document.getElementById("firebaseConfigInput").value = JSON.stringify(parsedConfig, null, 2);
+      const params = new URLSearchParams(window.location.search);
+      const urlRoom = (params.get("room") || "").trim().toUpperCase();
+      if (urlRoom && urlRoom.length === 5) {
+        document.getElementById("joinCodeInput").value = urlRoom;
+        showToast(`Room ${urlRoom} detected from link. Click Join to enter!`, "info");
+      }
+    } catch (_) { /* ignore URL or storage UI errors */ }
+  } catch (err) {
+    state.db = null;
+    state.auth = null;
+    state.authReady = false;
+    if (state.firebaseApp) {
+      try { await deleteApp(state.firebaseApp); } catch (_) { /* ignore cleanup errors */ }
+      state.firebaseApp = null;
+    }
+    setConnPill("error", "Connection Failed");
+    const message = err.message || String(err);
+    setSetupStatus("Connection failed: " + message, false);
+    showGlobalError("Could not connect to Firebase. Check the Web App config, Anonymous Authentication, Firestore database, and rules. " + message);
+  }
+}
         /* =====================================================================
            7. ROOM CREATION, JOINING & LIVE SUBSCRIPTION
            ===================================================================== */
